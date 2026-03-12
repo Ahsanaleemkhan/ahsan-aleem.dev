@@ -54,14 +54,14 @@ export default function Experience() {
           {/* ── Static gray background line ── */}
           <div
             className="absolute top-0 bottom-0 w-px"
-            style={{ left: "22px", background: "rgba(255,255,255,0.07)" }}
+            style={{ left: "16px", background: "rgba(255,255,255,0.07)" }}
           />
 
           {/* ── Animated gold fill line ── */}
           <motion.div
             className="absolute top-0 w-px origin-top"
             style={{
-              left: "22px",
+              left: "16px",
               height: "100%",
               scaleY: lineProgress,
               background: "linear-gradient(to bottom, #d4a853 0%, rgba(212,168,83,0.4) 80%, transparent 100%)",
@@ -85,12 +85,12 @@ export default function Experience() {
                     delay: index * 0.08,
                     ease: [0.16, 1, 0.3, 1],
                   }}
-                  className="relative pl-16"
+                  className="relative pl-12 sm:pl-16"
                 >
                   {/* ── Timeline dot ── */}
                   <div
                     className="absolute top-5"
-                    style={{ left: "22px", transform: "translateX(-50%)" }}
+                    style={{ left: "16px", transform: "translateX(-50%)" }}
                   >
                     {/* Ripple ring when active */}
                     {isActive && (
@@ -103,7 +103,7 @@ export default function Experience() {
                     )}
 
                     <motion.div
-                      className="w-7 h-7 rounded-full flex items-center justify-center relative z-10"
+                      className="w-5 h-5 sm:w-7 sm:h-7 rounded-full flex items-center justify-center relative z-10"
                       animate={{
                         background: isActive ? "#d4a853" : "#111",
                         borderColor: isActive ? "#d4a853" : "#333",
@@ -128,7 +128,7 @@ export default function Experience() {
 
                   {/* ── Job card ── */}
                   <motion.div
-                    className="rounded-2xl p-6 md:p-7 relative overflow-hidden"
+                    className="rounded-2xl p-5 sm:p-6 md:p-7 relative overflow-hidden"
                     animate={{
                       borderColor: isActive
                         ? "rgba(212,168,83,0.2)"
@@ -163,7 +163,7 @@ export default function Experience() {
                     <div className="flex items-start gap-4">
                       {/* Company logo */}
                       <div
-                        className="flex-shrink-0 w-12 h-12 rounded-xl overflow-hidden"
+                        className="flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-xl overflow-hidden"
                         style={{ border: "1px solid rgba(255,255,255,0.08)" }}
                       >
                         <Image
@@ -178,7 +178,7 @@ export default function Experience() {
                       <div className="flex-1 min-w-0">
                         <div className="flex flex-wrap items-start justify-between gap-2 mb-1">
                           <div>
-                            <h3 className="text-white font-bold text-lg leading-tight">
+                            <h3 className="text-white font-bold text-base sm:text-lg leading-tight">
                               {job.position}
                             </h3>
                             <motion.p

@@ -69,7 +69,7 @@ export default function Education() {
         <SectionHeading label="Background" title="Education & Training" />
 
         {/* Horizontal grid — 2 cards side by side */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 max-w-5xl mx-auto">
           {educationData.map((edu, index) => (
             <motion.div
               key={edu.institution}
@@ -102,12 +102,12 @@ export default function Education() {
                 }}
               />
 
-              <div className="p-6 flex flex-col gap-5 relative flex-1">
+              <div className="p-4 sm:p-6 flex flex-col gap-4 sm:gap-5 relative flex-1">
                 {/* Logo / Icon row */}
                 <div className="flex items-center gap-4">
                   {edu.hasLogo ? (
                     <div
-                      className="w-16 h-16 rounded-xl overflow-hidden flex-shrink-0 flex items-center justify-center p-1.5"
+                      className="w-12 h-12 sm:w-16 sm:h-16 rounded-xl overflow-hidden flex-shrink-0 flex items-center justify-center p-1 sm:p-1.5"
                       style={{
                         background: "#fff",
                         border: `1px solid ${edu.accentColor}25`,
@@ -124,7 +124,7 @@ export default function Education() {
                     </div>
                   ) : (
                     <div
-                      className="w-16 h-16 rounded-xl flex-shrink-0 flex items-center justify-center"
+                      className="w-12 h-12 sm:w-16 sm:h-16 rounded-xl flex-shrink-0 flex items-center justify-center"
                       style={{
                         background: `${edu.accentColor}10`,
                         border: `1px solid ${edu.accentColor}25`,

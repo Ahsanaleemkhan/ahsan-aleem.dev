@@ -231,7 +231,7 @@ export default function ProjectCard({ project, index, isInView, cardWidth = 300 
       {/* Full preview modal */}
       {fullPreview && (
         <div
-          className="fixed inset-0 z-[9000] flex items-center justify-center p-4 md:p-8"
+          className="fixed inset-0 z-[9000] flex items-center justify-center p-2 sm:p-4 md:p-8"
           style={{ background: "rgba(0,0,0,0.97)", backdropFilter: "blur(10px)" }}
           onClick={() => setFullPreview(false)}
         >
@@ -239,7 +239,7 @@ export default function ProjectCard({ project, index, isInView, cardWidth = 300 
             initial={{ opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
             className="w-full max-w-5xl rounded-2xl overflow-hidden flex flex-col"
-            style={{ border: "1px solid rgba(255,255,255,0.1)", height: "85vh" }}
+            style={{ border: "1px solid rgba(255,255,255,0.1)", height: "80vh" }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="browser-frame flex-shrink-0">

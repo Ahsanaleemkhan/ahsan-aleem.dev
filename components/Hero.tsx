@@ -116,7 +116,7 @@ export default function Hero() {
         }}
       />
 
-      <div className="container-custom w-full pt-28 pb-16 md:pt-32">
+      <div className="container-custom w-full pt-24 pb-12 sm:pt-28 sm:pb-16 md:pt-32">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           {/* Left — Text Content */}
           <motion.div
@@ -144,7 +144,7 @@ export default function Hero() {
             <div className="overflow-hidden mb-2">
               <motion.h1
                 variants={heroTextReveal}
-                className="text-4xl md:text-6xl lg:text-7xl font-extrabold text-white leading-[1.05]"
+                className="text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-extrabold text-white leading-[1.05]"
               >
                 Senior Full
               </motion.h1>
@@ -152,15 +152,15 @@ export default function Hero() {
             <div className="overflow-hidden mb-4">
               <motion.h1
                 variants={heroTextReveal}
-                className="text-4xl md:text-6xl lg:text-7xl font-extrabold leading-[1.05] gradient-text"
+                className="text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-extrabold leading-[1.05] gradient-text"
               >
                 Stack Developer
               </motion.h1>
             </div>
 
             {/* Typewriter */}
-            <motion.div variants={fadeInUp} className="h-10 mb-6 flex items-center">
-              <span className="text-[#aaa] text-lg md:text-xl font-light">
+            <motion.div variants={fadeInUp} className="h-8 sm:h-10 mb-4 sm:mb-6 flex items-center">
+              <span className="text-[#aaa] text-base sm:text-lg md:text-xl font-light">
                 I&apos;m a{" "}
                 <TypewriterText />
               </span>
@@ -169,13 +169,13 @@ export default function Hero() {
             {/* Tagline */}
             <motion.p
               variants={fadeInUp}
-              className="text-[#666] text-base leading-relaxed max-w-lg mb-8"
+              className="text-[#666] text-sm sm:text-base leading-relaxed max-w-lg mb-6 sm:mb-8"
             >
               Crafting digital experiences with clean code and pixel-perfect design. From custom WordPress themes to scalable MERN applications.
             </motion.p>
 
             {/* CTA Buttons */}
-            <motion.div variants={fadeInUp} className="flex flex-wrap gap-4 mb-10">
+            <motion.div variants={fadeInUp} className="flex flex-wrap gap-3 sm:gap-4 mb-8 sm:mb-10">
               <motion.button
                 onClick={scrollToProjects}
                 className="btn-primary"
@@ -195,7 +195,7 @@ export default function Hero() {
             </motion.div>
 
             {/* Social Links */}
-            <motion.div variants={fadeInUp} className="flex items-center gap-5">
+            <motion.div variants={fadeInUp} className="flex items-center gap-3 sm:gap-5 flex-wrap">
               {[
                 { icon: FiGithub, href: "https://github.com/Ahsanaleemkhan", label: "GitHub" },
                 { icon: FiLinkedin, href: "https://www.linkedin.com/in/ahsan-aleem-dev", label: "LinkedIn" },
@@ -221,8 +221,8 @@ export default function Hero() {
                 </motion.a>
               ))}
 
-              <div className="h-px w-12 bg-[#222]" />
-              <span className="text-[#444] text-xs tracking-widest uppercase">Let&apos;s connect</span>
+              <div className="h-px w-12 bg-[#222] hidden sm:block" />
+              <span className="text-[#444] text-xs tracking-widest uppercase hidden sm:block">Let&apos;s connect</span>
             </motion.div>
           </motion.div>
 
@@ -254,7 +254,7 @@ export default function Hero() {
 
               {/* Image container */}
               <motion.div
-                className="relative w-[260px] h-[260px] md:w-[320px] md:h-[320px] rounded-full overflow-hidden"
+                className="relative w-[200px] h-[200px] sm:w-[260px] sm:h-[260px] md:w-[320px] md:h-[320px] rounded-full overflow-hidden"
                 style={{
                   border: "2px solid rgba(212,168,83,0.3)",
                   boxShadow: "0 0 60px rgba(212,168,83,0.15), 0 0 120px rgba(212,168,83,0.05)",
@@ -280,26 +280,26 @@ export default function Hero() {
 
               {/* Floating badge — Experience */}
               <motion.div
-                className="absolute -bottom-2 -right-4 glass px-4 py-2 rounded-xl"
+                className="absolute -bottom-2 -right-2 sm:-right-4 glass px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl"
                 initial={{ opacity: 0, x: 20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 1, duration: 0.6 }}
                 style={{ border: "1px solid rgba(212,168,83,0.2)" }}
               >
-                <p className="text-[#d4a853] text-xl font-bold">3+</p>
-                <p className="text-[#888] text-xs">Years Exp.</p>
+                <p className="text-[#d4a853] text-lg sm:text-xl font-bold">3+</p>
+                <p className="text-[#888] text-[10px] sm:text-xs">Years Exp.</p>
               </motion.div>
 
               {/* Floating badge — Projects */}
               <motion.div
-                className="absolute -top-2 -left-6 glass px-4 py-2 rounded-xl"
+                className="absolute -top-2 -left-2 sm:-left-6 glass px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl"
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 1.2, duration: 0.6 }}
                 style={{ border: "1px solid rgba(212,168,83,0.2)" }}
               >
-                <p className="text-[#d4a853] text-xl font-bold">50+</p>
-                <p className="text-[#888] text-xs">Projects</p>
+                <p className="text-[#d4a853] text-lg sm:text-xl font-bold">50+</p>
+                <p className="text-[#888] text-[10px] sm:text-xs">Projects</p>
               </motion.div>
             </div>
           </motion.div>

@@ -83,7 +83,7 @@ export default function Skills() {
           subtitle="My technical toolkit built over 3+ years of professional experience"
         />
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 items-start">
           {/* Skill Bars */}
           <div className="space-y-5">
             <motion.h3
@@ -122,7 +122,7 @@ export default function Skills() {
               Tools & Technologies
             </motion.h3>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-2 gap-2 sm:gap-3">
               {tools.map((tool, i) => (
                 <motion.div
                   key={tool}
@@ -135,7 +135,7 @@ export default function Skills() {
                     background: "rgba(212,168,83,0.05)",
                     y: -2,
                   }}
-                  className="group flex items-center gap-3 p-3.5 rounded-xl cursor-default"
+                  className="group flex items-center gap-2 sm:gap-3 p-2.5 sm:p-3.5 rounded-xl cursor-default"
                   style={{
                     background: "rgba(255,255,255,0.03)",
                     border: "1px solid rgba(255,255,255,0.06)",

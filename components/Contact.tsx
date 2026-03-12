@@ -55,7 +55,7 @@ export default function Contact() {
           subtitle="Have a project in mind? Let's build something great together."
         />
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 items-start">
           {/* Left — Contact Info */}
           <motion.div
             variants={staggerContainer}
@@ -126,7 +126,7 @@ export default function Contact() {
             initial="hidden"
             animate={isInView ? "visible" : "hidden"}
           >
-            <div className="p-6 md:p-8 rounded-2xl"
+            <div className="p-5 sm:p-6 md:p-8 rounded-2xl"
               style={{ background: "rgba(14,14,14,0.8)", border: "1px solid rgba(255,255,255,0.06)" }}>
 
               {submitted ? (

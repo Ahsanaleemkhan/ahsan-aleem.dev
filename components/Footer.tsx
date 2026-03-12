@@ -24,8 +24,8 @@ export default function Footer() {
       className="border-t"
       style={{ borderColor: "rgba(255,255,255,0.06)", background: "#080808" }}
     >
-      <div className="container-custom py-12">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-10">
+      <div className="container-custom py-8 sm:py-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 mb-10">
           {/* Brand */}
           <div>
             <div className="flex items-center gap-3 mb-4">

@@ -48,7 +48,7 @@ export default function Navigation() {
         initial={{ y: -100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1], delay: 0.1 }}
-        className={`fixed top-0 left-0 right-0 z-[100] transition-all duration-300 ${
+        className={`fixed top-0 left-0 right-0 z-[110] transition-all duration-300 ${
           scrolled ? "glass-nav py-3" : "py-5"
         }`}
       >
@@ -150,7 +150,7 @@ export default function Navigation() {
                 >
                   <button
                     onClick={() => handleNavClick(link.href)}
-                    className="text-3xl font-bold text-white hover:text-[#d4a853] transition-colors duration-300"
+                    className="text-2xl sm:text-3xl font-bold text-white hover:text-[#d4a853] transition-colors duration-300"
                   >
                     {link.label}
                   </button>

@@ -33,7 +33,7 @@ function AnimatedCounter({ target, suffix }: { target: number; suffix: string })
   }, [isInView, target]);
 
   return (
-    <span ref={ref} className="text-4xl md:text-5xl font-extrabold text-[#d4a853]">
+    <span ref={ref} className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#d4a853]">
       {count}{suffix}
     </span>
   );
@@ -52,7 +52,7 @@ export default function About() {
           subtitle="Passionate developer turning complex ideas into elegant solutions"
         />
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center mb-20">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 lg:gap-16 items-center mb-12 sm:mb-20">
           {/* Image side */}
           <motion.div
             variants={fadeInLeft}
@@ -60,7 +60,7 @@ export default function About() {
             animate={isInView ? "visible" : "hidden"}
             className="relative flex justify-center"
           >
-            <div className="relative w-[280px] h-[360px] md:w-[340px] md:h-[440px]">
+            <div className="relative w-[220px] h-[300px] sm:w-[280px] sm:h-[360px] md:w-[340px] md:h-[440px]">
               {/* Decorative corner */}
               <div
                 className="absolute -top-4 -left-4 w-24 h-24 border-t-2 border-l-2 border-[#d4a853] rounded-tl-2xl opacity-60"
@@ -108,7 +108,7 @@ export default function About() {
           >
             <motion.h3
               variants={fadeInRight}
-              className="text-2xl md:text-3xl font-bold text-white mb-4"
+              className="text-xl sm:text-2xl md:text-3xl font-bold text-white mb-4"
             >
               I build things for the{" "}
               <span className="gradient-text">web</span>
@@ -160,7 +160,7 @@ export default function About() {
         </div>
 
         {/* Stats — each triggers independently when it enters viewport */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
           {stats.map((stat, i) => {
             const Icon = statIcons[i];
             return (
@@ -170,7 +170,7 @@ export default function About() {
                 whileInView={{ opacity: 1, y: 0, scale: 1 }}
                 viewport={{ once: true, margin: "-30px" }}
                 transition={{ duration: 0.65, delay: i * 0.15, ease: [0.16, 1, 0.3, 1] }}
-                className="glass rounded-2xl p-8 text-center card-hover relative overflow-hidden group"
+                className="glass rounded-2xl p-6 sm:p-8 text-center card-hover relative overflow-hidden group"
                 style={{ border: "1px solid rgba(255,255,255,0.05)" }}
               >
                 {/* Background glow */}

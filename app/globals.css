@@ -93,8 +93,15 @@
   }
 
   .section-padding {
-    padding-top: 5rem;
-    padding-bottom: 5rem;
+    padding-top: 3.5rem;
+    padding-bottom: 3.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .section-padding {
+      padding-top: 5rem;
+      padding-bottom: 5rem;
+    }
   }
 
   @media (min-width: 768px) {
@@ -108,8 +115,15 @@
     max-width: 1200px;
     margin-left: auto;
     margin-right: auto;
-    padding-left: 1.5rem;
-    padding-right: 1.5rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .container-custom {
+      padding-left: 1.5rem;
+      padding-right: 1.5rem;
+    }
   }
 
   .card-hover {
@@ -149,13 +163,21 @@
     background: linear-gradient(135deg, #d4a853, #b8923e);
     color: #0a0a0a;
     font-weight: 600;
-    padding: 0.875rem 2rem;
+    padding: 0.75rem 1.5rem;
     border-radius: 8px;
     transition: all 0.3s ease;
     position: relative;
     overflow: hidden;
     cursor: pointer;
     border: none;
+    font-size: 0.875rem;
+  }
+
+  @media (min-width: 640px) {
+    .btn-primary {
+      padding: 0.875rem 2rem;
+      font-size: 1rem;
+    }
   }
 
   .btn-primary:hover {
@@ -171,11 +193,19 @@
     border: 1px solid #d4a853;
     color: #d4a853;
     font-weight: 600;
-    padding: 0.875rem 2rem;
+    padding: 0.75rem 1.5rem;
     border-radius: 8px;
     transition: all 0.3s ease;
     cursor: pointer;
     background: transparent;
+    font-size: 0.875rem;
+  }
+
+  @media (min-width: 640px) {
+    .btn-outline {
+      padding: 0.875rem 2rem;
+      font-size: 1rem;
+    }
   }
 
   .btn-outline:hover {
@@ -246,11 +276,18 @@
 .browser-frame {
   background: #1c1c1c;
   border-radius: 8px 8px 0 0;
-  padding: 8px 12px;
+  padding: 6px 8px;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+@media (min-width: 640px) {
+  .browser-frame {
+    padding: 8px 12px;
+    gap: 8px;
+  }
 }
 
 .browser-dots {
@@ -259,9 +296,16 @@
 }
 
 .browser-dot {
-  width: 9px;
-  height: 9px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
+}
+
+@media (min-width: 640px) {
+  .browser-dot {
+    width: 9px;
+    height: 9px;
+  }
 }
 
 .browser-dot.close { background: #ff5f57; }

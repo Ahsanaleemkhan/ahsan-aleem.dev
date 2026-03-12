@@ -41,7 +41,7 @@ export function SectionHeading({ label, title, subtitle }: SectionHeadingProps) 
   const isInView = useInView(ref, { once: true, margin: "-40px 0px" });
 
   return (
-    <div ref={ref} className="text-center mb-16">
+    <div ref={ref} className="text-center mb-10 sm:mb-16">
       {/* Label */}
       <motion.span
         initial={{ opacity: 0, y: 10 }}
@@ -58,7 +58,7 @@ export function SectionHeading({ label, title, subtitle }: SectionHeadingProps) 
           initial={{ opacity: 0, y: 60 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-          className="text-3xl md:text-5xl font-bold text-white"
+          className="text-2xl sm:text-3xl md:text-5xl font-bold text-white"
         >
           {title}
         </motion.h2>
@@ -70,7 +70,7 @@ export function SectionHeading({ label, title, subtitle }: SectionHeadingProps) 
           initial={{ opacity: 0, y: 12 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.5, delay: 0.25 }}
-          className="text-[#888] text-base md:text-lg max-w-2xl mx-auto"
+          className="text-[#888] text-sm sm:text-base md:text-lg max-w-2xl mx-auto"
         >
           {subtitle}
         </motion.p>

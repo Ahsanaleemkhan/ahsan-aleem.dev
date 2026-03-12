@@ -22,10 +22,11 @@ export default function Projects() {
   const [vh, setVh] = useState(800);
   const sectionRef = useRef<HTMLElement>(null);
 
-  // Compute card width so exactly 3 cards fill the visible area
-  const leftPad = Math.max((viewWidth - 1200) / 2, 24);
-  const rightPad = 80;
-  const cardW = Math.max(Math.floor((viewWidth - leftPad - rightPad - 2 * CARD_GAP) / 3), 260);
+  // Compute card width so exactly 3 cards fill the visible area (2 on tablet, 1 on mobile)
+  const cardsVisible = viewWidth < 640 ? 1 : viewWidth < 1024 ? 2 : 3;
+  const leftPad = viewWidth < 640 ? 16 : Math.max((viewWidth - 1200) / 2, 24);
+  const rightPad = viewWidth < 640 ? 16 : 80;
+  const cardW = Math.max(Math.floor((viewWidth - leftPad - rightPad - (cardsVisible - 1) * CARD_GAP) / cardsVisible), 260);
   const CARD_STRIDE = cardW + CARD_GAP;
 
   const filtered =
@@ -75,7 +76,7 @@ export default function Projects() {
         />
 
         {/* Header */}
-        <div className="container-custom pt-14 md:pt-18 flex-shrink-0 relative z-10">
+        <div className="container-custom pt-10 sm:pt-14 md:pt-18 flex-shrink-0 relative z-10">
           <SectionHeading
             label="Portfolio"
             title="Featured Projects"
@@ -83,7 +84,7 @@ export default function Projects() {
           />
 
           {/* Filter tabs */}
-          <div className="flex flex-wrap justify-center gap-3 mb-6">
+          <div className="flex flex-wrap justify-center gap-2 sm:gap-3 mb-4 sm:mb-6">
             {categories.map((cat) => {
               const isActive = activeFilter === cat;
               const color = categoryMeta[cat].color;
@@ -95,7 +96,7 @@ export default function Projects() {
                   onClick={() => handleFilter(cat)}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  className="flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium"
+                  className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-medium"
                   style={{
                     background: isActive ? color : "rgba(255,255,255,0.04)",
                     color: isActive ? "#0a0a0a" : "#888",

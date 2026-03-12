@@ -45,7 +45,7 @@ function ProductModal({ product, onClose }: { product: Product; onClose: () => v
 
   return (
     <motion.div
-      className="fixed inset-0 z-9999 flex items-center justify-center p-4"
+      className="fixed inset-0 z-9999 flex items-center justify-center p-3 sm:p-4"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -86,7 +86,7 @@ function ProductModal({ product, onClose }: { product: Product; onClose: () => v
           <FiX size={14} />
         </button>
 
-        <div className="p-7">
+        <div className="p-5 sm:p-7">
           {/* Header */}
           <div className="flex items-start gap-4 mb-5">
             <div
@@ -283,9 +283,10 @@ export default function Products() {
   const [vh, setVh] = useState(800);
   const sectionRef = useRef<HTMLElement>(null);
 
-  const leftPad = Math.max((viewWidth - 1200) / 2, 24);
-  const rightPad = 80;
-  const cardW = Math.max(Math.floor((viewWidth - leftPad - rightPad - 2 * CARD_GAP) / 3), 260);
+  const cardsVisible = viewWidth < 640 ? 1 : viewWidth < 1024 ? 2 : 3;
+  const leftPad = viewWidth < 640 ? 16 : Math.max((viewWidth - 1200) / 2, 24);
+  const rightPad = viewWidth < 640 ? 16 : 80;
+  const cardW = Math.max(Math.floor((viewWidth - leftPad - rightPad - (cardsVisible - 1) * CARD_GAP) / cardsVisible), 260);
   const CARD_STRIDE = cardW + CARD_GAP;
 
   const filtered =
@@ -336,7 +337,7 @@ export default function Products() {
           />
 
           {/* Header */}
-          <div className="container-custom pt-14 md:pt-18 shrink-0 relative z-10">
+          <div className="container-custom pt-10 sm:pt-14 md:pt-18 shrink-0 relative z-10">
             <SectionHeading
               label="My Products"
               title="What I've Built"
@@ -344,7 +345,7 @@ export default function Products() {
             />
 
             {/* Tab filters */}
-            <div className="flex flex-wrap justify-center gap-2 mb-6">
+            <div className="flex flex-wrap justify-center gap-1.5 sm:gap-2 mb-4 sm:mb-6">
               {tabs.map((tab) => {
                 const isActive = activeTab === tab;
                 const meta = tabMeta[tab];
@@ -355,7 +356,7 @@ export default function Products() {
                     onClick={() => handleTab(tab)}
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
-                    className="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium"
+                    className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium"
                     style={{
                       background: isActive ? meta.color : "rgba(255,255,255,0.04)",
                       color: isActive ? "#0a0a0a" : "#888",
