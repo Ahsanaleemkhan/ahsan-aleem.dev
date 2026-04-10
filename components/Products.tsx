@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useRef, useEffect, useCallback } from "react";
-import { motion, useScroll, useTransform, useSpring, AnimatePresence } from "framer-motion";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { products, Product, ProductCategory } from "@/lib/data";
 import { SectionHeading } from "@/components/SectionWrapper";
-import { FiArrowRight, FiX, FiCheckCircle, FiTag } from "react-icons/fi";
+import { FiArrowRight, FiChevronLeft, FiChevronRight, FiX, FiCheckCircle, FiTag } from "react-icons/fi";
 
 const tabs: ProductCategory[] = [
   "All",
@@ -29,7 +29,8 @@ const statusStyle: Record<string, { color: string }> = {
   "Coming Soon": { color: "#6b7280" },
 };
 
-const CARD_GAP = 20;
+const CAROUSEL_GAP = 20;
+const AUTOPLAY_MS = 3000;
 
 // ── Modal ──────────────────────────────────────────────────────
 function ProductModal({ product, onClose }: { product: Product; onClose: () => void }) {
@@ -45,7 +46,7 @@ function ProductModal({ product, onClose }: { product: Product; onClose: () => v
 
   return (
     <motion.div
-      className="fixed inset-0 z-9999 flex items-center justify-center p-3 sm:p-4"
+      className="fixed inset-0 z-9999 flex items-center justify-center p-3 sm:p-4 cursor-pointer"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -59,7 +60,7 @@ function ProductModal({ product, onClose }: { product: Product; onClose: () => v
       />
 
       <motion.div
-        className="relative w-full max-w-lg rounded-2xl overflow-hidden"
+        className="relative w-full max-w-lg rounded-2xl overflow-hidden cursor-default"
         style={{
           background: "#0e0e0e",
           border: `1px solid ${meta.color}25`,
@@ -279,135 +280,227 @@ function ProductCard({ product, index, onClick }: { product: Product; index: num
 export default function Products() {
   const [activeTab, setActiveTab] = useState<ProductCategory>("All");
   const [selected, setSelected] = useState<Product | null>(null);
-  const [viewWidth, setViewWidth] = useState(1200);
-  const [vh, setVh] = useState(800);
-  const sectionRef = useRef<HTMLElement>(null);
-
-  const cardsVisible = viewWidth < 640 ? 1 : viewWidth < 1024 ? 2 : 3;
-  const leftPad = viewWidth < 640 ? 16 : Math.max((viewWidth - 1200) / 2, 24);
-  const rightPad = viewWidth < 640 ? 16 : 80;
-  const cardW = Math.max(Math.floor((viewWidth - leftPad - rightPad - (cardsVisible - 1) * CARD_GAP) / cardsVisible), 260);
-  const CARD_STRIDE = cardW + CARD_GAP;
+  const [cardsPerView, setCardsPerView] = useState(3);
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const viewportRef = useRef<HTMLDivElement>(null);
 
   const filtered =
     activeTab === "All" ? products : products.filter((p) => p.category === activeTab);
 
-  const trackWidth = filtered.length * CARD_STRIDE - CARD_GAP;
-  const scrollDistance = Math.max(0, trackWidth - viewWidth + rightPad);
-  const sectionHeightPx = scrollDistance + vh;
+  const maxSlide = Math.max(0, filtered.length - cardsPerView);
 
   useEffect(() => {
-    const update = () => {
-      setViewWidth(window.innerWidth);
-      setVh(window.innerHeight);
+    const updateCardsPerView = () => {
+      const width = window.innerWidth;
+      if (width < 640) {
+        setCardsPerView(1);
+      } else if (width < 1024) {
+        setCardsPerView(2);
+      } else {
+        setCardsPerView(3);
+      }
+
+      setCurrentSlide(0);
     };
-    update();
-    window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
+
+    updateCardsPerView();
+    window.addEventListener("resize", updateCardsPerView);
+    return () => window.removeEventListener("resize", updateCardsPerView);
   }, []);
 
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start start", "end end"],
-  });
+  const scrollToSlide = useCallback(
+    (slide: number, behavior: ScrollBehavior = "smooth") => {
+      const viewport = viewportRef.current;
+      const clamped = Math.max(0, Math.min(slide, maxSlide));
 
-  const rawX = useTransform(scrollYProgress, [0, 1], [0, -scrollDistance]);
-  const x = useSpring(rawX, { stiffness: 80, damping: 22, mass: 0.6 });
-  const progressWidth = useTransform(scrollYProgress, [0, 1], ["0%", "100%"]);
+      setCurrentSlide(clamped);
+      if (!viewport) return;
 
-  const handleTab = useCallback((tab: ProductCategory) => {
-    setActiveTab(tab);
-    if (sectionRef.current) {
-      const top = sectionRef.current.getBoundingClientRect().top + window.scrollY;
-      window.scrollTo({ top, behavior: "smooth" });
-    }
-  }, []);
+      const step = (viewport.clientWidth + CAROUSEL_GAP) / cardsPerView;
+      viewport.scrollTo({ left: clamped * step, behavior });
+    },
+    [cardsPerView, maxSlide],
+  );
+
+  const goPrev = useCallback(() => {
+    if (maxSlide === 0) return;
+    scrollToSlide(currentSlide <= 0 ? maxSlide : currentSlide - 1);
+  }, [currentSlide, maxSlide, scrollToSlide]);
+
+  const goNext = useCallback(() => {
+    if (maxSlide === 0) return;
+    scrollToSlide(currentSlide >= maxSlide ? 0 : currentSlide + 1);
+  }, [currentSlide, maxSlide, scrollToSlide]);
+
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+
+    viewport.scrollTo({ left: 0, behavior: "auto" });
+  }, [activeTab, cardsPerView, scrollToSlide]);
+
+  useEffect(() => {
+    if (isPaused || maxSlide === 0 || selected) return;
+
+    const timer = window.setInterval(() => {
+      setCurrentSlide((prev) => {
+        const next = prev >= maxSlide ? 0 : prev + 1;
+        const viewport = viewportRef.current;
+
+        if (viewport) {
+          const step = (viewport.clientWidth + CAROUSEL_GAP) / cardsPerView;
+          viewport.scrollTo({ left: next * step, behavior: "smooth" });
+        }
+
+        return next;
+      });
+    }, AUTOPLAY_MS);
+
+    return () => window.clearInterval(timer);
+  }, [cardsPerView, isPaused, maxSlide, selected]);
 
   return (
     <>
-      <section id="products" ref={sectionRef} style={{ height: `${sectionHeightPx}px` }}>
-        {/* Sticky viewport */}
-        <div className="sticky top-0 overflow-hidden flex flex-col" style={{ height: `${vh}px` }}>
-          {/* BG gradient */}
+      <section
+        id="products"
+        className="section-padding relative overflow-hidden"
+        style={{
+          background:
+            "radial-gradient(ellipse 65% 45% at 50% -5%, rgba(212,168,83,0.08), transparent 70%)",
+        }}
+      >
+        <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
           <div
-            className="absolute inset-0 pointer-events-none"
+            className="absolute top-10 left-[8%] w-56 h-56 rounded-full"
             style={{
-              background: "radial-gradient(ellipse 70% 40% at 50% 0%, rgba(212,168,83,0.04), transparent)",
+              background: "rgba(59,130,246,0.08)",
+              filter: "blur(60px)",
             }}
           />
+          <div
+            className="absolute bottom-8 right-[10%] w-64 h-64 rounded-full"
+            style={{
+              background: "rgba(234,88,12,0.08)",
+              filter: "blur(72px)",
+            }}
+          />
+        </div>
 
-          {/* Header */}
-          <div className="container-custom pt-10 sm:pt-14 md:pt-18 shrink-0 relative z-10">
-            <SectionHeading
-              label="My Products"
-              title="What I've Built"
-              subtitle="Scroll down to explore — click any card for details"
-            />
+        <div className="container-custom relative z-10">
+          <SectionHeading
+            label="My Products"
+            title="What I've Built"
+            subtitle="Explore by category and open any card for full details"
+          />
 
-            {/* Tab filters */}
-            <div className="flex flex-wrap justify-center gap-1.5 sm:gap-2 mb-4 sm:mb-6">
-              {tabs.map((tab) => {
-                const isActive = activeTab === tab;
-                const meta = tabMeta[tab];
-                const count = tab === "All" ? products.length : products.filter((p) => p.category === tab).length;
-                return (
-                  <motion.button
-                    key={tab}
-                    onClick={() => handleTab(tab)}
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium"
+          <div className="flex flex-wrap justify-center gap-1.5 sm:gap-2 mb-8 sm:mb-10">
+            {tabs.map((tab) => {
+              const isActive = activeTab === tab;
+              const meta = tabMeta[tab];
+              const count = tab === "All" ? products.length : products.filter((p) => p.category === tab).length;
+
+              return (
+                <motion.button
+                  key={tab}
+                  onClick={() => {
+                    setCurrentSlide(0);
+                    setActiveTab(tab);
+                  }}
+                  whileHover={{ y: -1, scale: 1.03 }}
+                  whileTap={{ scale: 0.97 }}
+                  className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium"
+                  style={{
+                    background: isActive ? meta.color : "rgba(255,255,255,0.04)",
+                    color: isActive ? "#0a0a0a" : "#888",
+                    border: isActive ? `1px solid ${meta.color}` : "1px solid rgba(255,255,255,0.08)",
+                    boxShadow: isActive ? `0 6px 24px ${meta.bg}` : "none",
+                    transition: "all 0.2s",
+                  }}
+                >
+                  {tab}
+                  <span
                     style={{
-                      background: isActive ? meta.color : "rgba(255,255,255,0.04)",
-                      color: isActive ? "#0a0a0a" : "#888",
-                      border: isActive ? `1px solid ${meta.color}` : "1px solid rgba(255,255,255,0.08)",
-                      boxShadow: isActive ? `0 4px 20px ${meta.color}50` : "none",
-                      transition: "all 0.25s",
+                      background: isActive ? "rgba(0,0,0,0.25)" : "rgba(255,255,255,0.08)",
+                      color: isActive ? "#0a0a0a" : "#666",
+                      fontSize: "11px",
+                      fontWeight: 700,
+                      padding: "1px 6px",
+                      borderRadius: "10px",
                     }}
                   >
-                    {tab}
-                    <span
-                      style={{
-                        background: isActive ? "rgba(0,0,0,0.25)" : "rgba(255,255,255,0.08)",
-                        color: isActive ? "#0a0a0a" : "#666",
-                        fontSize: "11px",
-                        fontWeight: 700,
-                        padding: "1px 6px",
-                        borderRadius: "10px",
-                      }}
-                    >
-                      {count}
-                    </span>
-                  </motion.button>
-                );
-              })}
-            </div>
+                    {count}
+                  </span>
+                </motion.button>
+              );
+            })}
           </div>
 
-          {/* Horizontal scroll track */}
-          <div className="flex-1 overflow-hidden relative flex items-center">
-            <div className="absolute left-0 top-0 bottom-0 w-12 z-10 pointer-events-none"
-              style={{ background: "linear-gradient(to right, #0a0a0a, transparent)" }} />
-            <div className="absolute right-0 top-0 bottom-0 w-12 z-10 pointer-events-none"
-              style={{ background: "linear-gradient(to left, #0a0a0a, transparent)" }} />
+          <div
+            className="relative"
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
+          >
+            <button
+              type="button"
+              onClick={goPrev}
+              className="absolute left-2 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full flex items-center justify-center"
+              style={{
+                background: "rgba(10,10,10,0.72)",
+                border: "1px solid rgba(255,255,255,0.15)",
+                color: "#d4a853",
+              }}
+              aria-label="Previous product slide"
+            >
+              <FiChevronLeft size={16} />
+            </button>
 
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeTab}
-                className="flex items-stretch"
+            <button
+              type="button"
+              onClick={goNext}
+              className="absolute right-2 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full flex items-center justify-center"
+              style={{
+                background: "rgba(10,10,10,0.72)",
+                border: "1px solid rgba(255,255,255,0.15)",
+                color: "#d4a853",
+              }}
+              aria-label="Next product slide"
+            >
+              <FiChevronRight size={16} />
+            </button>
+
+            <div
+              className="absolute top-0 left-0 bottom-0 w-10 z-10 pointer-events-none"
+              style={{ background: "linear-gradient(to right, rgba(10,10,10,0.92), transparent)" }}
+            />
+            <div
+              className="absolute top-0 right-0 bottom-0 w-10 z-10 pointer-events-none"
+              style={{ background: "linear-gradient(to left, rgba(10,10,10,0.92), transparent)" }}
+            />
+
+            <motion.div
+              key={activeTab}
+              ref={viewportRef}
+              className="overflow-hidden px-5 sm:px-6 md:px-8"
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3 }}
+              style={{
+                scrollbarWidth: "none",
+                msOverflowStyle: "none",
+                overflowY: "hidden",
+              }}
+            >
+              <div
+                className="grid"
                 style={{
-                  x,
-                  paddingLeft: `${leftPad}px`,
-                  paddingRight: `${rightPad}px`,
-                  gap: `${CARD_GAP}px`,
+                  gridAutoFlow: "column",
+                  gridAutoColumns: `calc((100% - ${(cardsPerView - 1) * CAROUSEL_GAP}px) / ${cardsPerView})`,
+                  gap: `${CAROUSEL_GAP}px`,
                 }}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.25 }}
               >
                 {filtered.map((product, index) => (
-                  <div key={product.id} style={{ width: `${cardW}px`, flexShrink: 0 }}>
+                  <div key={product.id}>
                     <ProductCard
                       product={product}
                       index={index}
@@ -415,55 +508,33 @@ export default function Products() {
                     />
                   </div>
                 ))}
-              </motion.div>
-            </AnimatePresence>
+              </div>
+            </motion.div>
           </div>
 
-          {/* Bottom bar */}
-          <div className="container-custom pb-5 shrink-0 relative z-10">
-            <div className="flex items-center gap-4">
-              <div className="flex-1 h-px rounded-full overflow-hidden"
-                style={{ background: "rgba(255,255,255,0.06)" }}>
-                <motion.div
-                  className="h-full rounded-full"
-                  style={{
-                    width: progressWidth,
-                    background: "linear-gradient(90deg, #d4a853, #e8c07a)",
-                    boxShadow: "0 0 8px rgba(212,168,83,0.5)",
-                  }}
-                />
-              </div>
-              <span className="text-[#555] text-xs whitespace-nowrap">
-                {filtered.length} products
-              </span>
+          <div className="mt-8 sm:mt-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <p className="text-[#555] text-xs sm:text-sm">
+              Showing {filtered.length} of {products.length} products
+            </p>
+            <Link href="/products">
               <motion.span
-                className="text-[#333] text-xs hidden md:block"
-                animate={{ opacity: [0.4, 1, 0.4] }}
-                transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-1.5 rounded-full cursor-pointer w-fit"
+                style={{
+                  background: "rgba(212,168,83,0.08)",
+                  border: "1px solid rgba(212,168,83,0.25)",
+                  color: "#d4a853",
+                }}
               >
-                scroll to explore →
+                View All
+                <FiArrowRight size={11} />
               </motion.span>
-              <Link href="/products">
-                <motion.span
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-1.5 rounded-full cursor-pointer shrink-0"
-                  style={{
-                    background: "rgba(212,168,83,0.08)",
-                    border: "1px solid rgba(212,168,83,0.25)",
-                    color: "#d4a853",
-                  }}
-                >
-                  View All
-                  <FiArrowRight size={11} />
-                </motion.span>
-              </Link>
-            </div>
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* Modal — rendered outside the sticky section so z-index works correctly */}
       <AnimatePresence>
         {selected && (
           <ProductModal product={selected} onClose={() => setSelected(null)} />

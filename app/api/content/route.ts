@@ -1,27 +1,39 @@
 import { NextRequest, NextResponse } from "next/server";
-import { cookies } from "next/headers";
-import { readFileSync, writeFileSync } from "fs";
+import { readFileSync, renameSync, statSync, writeFileSync } from "fs";
 import { join } from "path";
+import { isAdminAuthenticated } from "@/lib/admin-auth";
 
-const ADMIN_SECRET = process.env.ADMIN_SECRET || "ahsan_portfolio_secret_key_2024";
-const COOKIE_NAME = "admin_session";
 const DATA_PATH = join(process.cwd(), "data", "content.json");
 
-async function isAuthenticated(): Promise<boolean> {
-  const cookieStore = await cookies();
-  return cookieStore.get(COOKIE_NAME)?.value === ADMIN_SECRET;
+interface ContentWithMeta {
+  [key: string]: unknown;
+}
+
+function getContentVersion(): string {
+  return String(Math.floor(statSync(DATA_PATH).mtimeMs));
 }
 
 function readContent() {
   const raw = readFileSync(DATA_PATH, "utf-8");
-  return JSON.parse(raw);
+  return JSON.parse(raw) as ContentWithMeta;
+}
+
+function writeContentAtomic(content: ContentWithMeta) {
+  const tempPath = `${DATA_PATH}.${process.pid}.${Date.now()}.tmp`;
+  writeFileSync(tempPath, JSON.stringify(content, null, 2), "utf-8");
+  renameSync(tempPath, DATA_PATH);
 }
 
 // GET — anyone can read (portfolio needs it)
 export async function GET() {
   try {
     const content = readContent();
-    return NextResponse.json(content);
+    return NextResponse.json({
+      ...content,
+      _meta: {
+        version: getContentVersion(),
+      },
+    });
   } catch {
     return NextResponse.json({ error: "Failed to read content" }, { status: 500 });
   }
@@ -29,14 +41,30 @@ export async function GET() {
 
 // PUT — protected, full update
 export async function PUT(req: NextRequest) {
-  if (!(await isAuthenticated())) {
+  if (!(await isAdminAuthenticated())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
-    const body = await req.json();
-    writeFileSync(DATA_PATH, JSON.stringify(body, null, 2), "utf-8");
-    return NextResponse.json({ success: true });
+    const { expectedVersion, ...body } = (await req.json()) as {
+      expectedVersion?: string;
+      [key: string]: unknown;
+    };
+
+    const currentVersion = getContentVersion();
+    if (expectedVersion && expectedVersion !== currentVersion) {
+      return NextResponse.json(
+        {
+          error: "Content has been updated elsewhere. Reload and try again.",
+          latestVersion: currentVersion,
+          latestContent: readContent(),
+        },
+        { status: 409 },
+      );
+    }
+
+    writeContentAtomic(body);
+    return NextResponse.json({ success: true, version: getContentVersion() });
   } catch {
     return NextResponse.json({ error: "Failed to save content" }, { status: 500 });
   }
@@ -44,12 +72,29 @@ export async function PUT(req: NextRequest) {
 
 // PATCH — protected, partial update (single section)
 export async function PATCH(req: NextRequest) {
-  if (!(await isAuthenticated())) {
+  if (!(await isAdminAuthenticated())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
-    const { section, data } = await req.json();
+    const { section, data, expectedVersion } = (await req.json()) as {
+      section?: string;
+      data?: unknown;
+      expectedVersion?: string;
+    };
+
+    const currentVersion = getContentVersion();
+    if (expectedVersion && expectedVersion !== currentVersion) {
+      return NextResponse.json(
+        {
+          error: "Content has been updated elsewhere. Reload and try again.",
+          latestVersion: currentVersion,
+          latestContent: readContent(),
+        },
+        { status: 409 },
+      );
+    }
+
     const content = readContent();
 
     if (!section || !(section in content)) {
@@ -57,8 +102,8 @@ export async function PATCH(req: NextRequest) {
     }
 
     content[section] = data;
-    writeFileSync(DATA_PATH, JSON.stringify(content, null, 2), "utf-8");
-    return NextResponse.json({ success: true, updated: section });
+    writeContentAtomic(content);
+    return NextResponse.json({ success: true, updated: section, version: getContentVersion() });
   } catch {
     return NextResponse.json({ error: "Failed to update section" }, { status: 500 });
   }

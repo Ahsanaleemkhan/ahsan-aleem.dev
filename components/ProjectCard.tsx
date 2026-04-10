@@ -1,16 +1,13 @@
 "use client";
 
-import { useState, useRef, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
-import Image from "next/image";
-import { FiExternalLink, FiMaximize2, FiImage, FiMonitor } from "react-icons/fi";
+import { FiArrowUpRight, FiExternalLink, FiGlobe } from "react-icons/fi";
 import { Project } from "@/lib/data";
 
 interface ProjectCardProps {
   project: Project;
   index: number;
-  isInView: boolean;
-  cardWidth?: number;
+  isInView?: boolean;
 }
 
 const categoryColors: Record<string, string> = {
@@ -19,268 +16,150 @@ const categoryColors: Record<string, string> = {
   Shopify: "#96bf48",
 };
 
-const IFRAME_WIDTH = 1280;
-const IFRAME_HEIGHT = 900;
+const categoryBackgrounds: Record<string, string> = {
+  Custom: "linear-gradient(145deg, rgba(59,130,246,0.18), rgba(59,130,246,0.05) 55%, rgba(10,10,10,0.95))",
+  WordPress: "linear-gradient(145deg, rgba(33,117,155,0.18), rgba(33,117,155,0.05) 55%, rgba(10,10,10,0.95))",
+  Shopify: "linear-gradient(145deg, rgba(150,191,72,0.2), rgba(150,191,72,0.05) 55%, rgba(10,10,10,0.95))",
+};
 
-export default function ProjectCard({ project, index, isInView, cardWidth = 300 }: ProjectCardProps) {
-  const [iframeLoaded, setIframeLoaded] = useState(false);
-  const [iframeError, setIframeError] = useState(false);
-  const [fullPreview, setFullPreview] = useState(false);
-  const [shouldLoad, setShouldLoad] = useState(false);
-  const [scale, setScale] = useState(0.25);
+function toDisplayUrl(url: string) {
+  return url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+}
 
-  const containerRef = useRef<HTMLDivElement>(null);
-  const previewRef = useRef<HTMLDivElement>(null);
-  const observerRef = useRef<IntersectionObserver | null>(null);
+function toDomainLabel(displayUrl: string) {
+  const host = displayUrl.split("/")[0] ?? displayUrl;
+  const root = host.split(".").slice(-2, -1)[0] ?? host;
+  return root.charAt(0).toUpperCase() + root.slice(1);
+}
 
-  const useScreenshot = project.previewMode === "screenshot" && !!project.screenshot;
-
-  // Preview area height: 58% of card width
-  const previewHeight = Math.round(cardWidth * 0.58);
-
-  const updateScale = useCallback(() => {
-    if (previewRef.current) {
-      setScale(previewRef.current.offsetWidth / IFRAME_WIDTH);
-    }
-  }, []);
-
-  // Lazy load via intersection observer
-  useEffect(() => {
-    observerRef.current = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) setShouldLoad(true); },
-      { threshold: 0.1 }
-    );
-    if (containerRef.current) observerRef.current.observe(containerRef.current);
-    return () => observerRef.current?.disconnect();
-  }, []);
-
-  useEffect(() => {
-    updateScale();
-    window.addEventListener("resize", updateScale);
-    return () => window.removeEventListener("resize", updateScale);
-  }, [updateScale]);
-
+export default function ProjectCard({ project, index, isInView = true }: ProjectCardProps) {
   const accentColor = categoryColors[project.category] || "#d4a853";
-  const displayUrl = project.url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+  const accentBackground =
+    categoryBackgrounds[project.category] ||
+    "linear-gradient(145deg, rgba(212,168,83,0.2), rgba(212,168,83,0.05) 55%, rgba(10,10,10,0.95))";
+
+  const displayUrl = toDisplayUrl(project.url);
+  const domainLabel = toDomainLabel(displayUrl);
 
   return (
-    <>
-      <motion.div
-        ref={containerRef}
-        initial={{ opacity: 0, y: 40 }}
-        animate={isInView ? { opacity: 1, y: 0 } : {}}
-        transition={{ duration: 0.5, delay: (index % 4) * 0.08, ease: [0.25, 0.46, 0.45, 0.94] }}
-        className="group relative rounded-xl overflow-hidden card-hover"
-        style={{ border: "1px solid rgba(255,255,255,0.06)", background: "#0f0f0f" }}
-      >
-        {/* Browser top bar */}
-        <div className="browser-frame">
-          <div className="browser-dots">
-            <div className="browser-dot close" />
-            <div className="browser-dot minimize" />
-            <div className="browser-dot maximize" />
-          </div>
-          <div className="url-bar">{displayUrl}</div>
-          <div className="flex items-center gap-1.5 flex-shrink-0">
-            {/* Preview mode badge */}
-            <span
-              className="text-[8px] px-1.5 py-0.5 rounded flex items-center gap-0.5"
-              style={{
-                background: "rgba(255,255,255,0.04)",
-                color: "#444",
-                border: "1px solid rgba(255,255,255,0.06)",
-              }}
-            >
-              {useScreenshot ? <FiImage size={8} /> : <FiMonitor size={8} />}
-              {useScreenshot ? "Screenshot" : "Live"}
-            </span>
-            <span
-              className="text-[9px] px-2 py-0.5 rounded-full font-medium"
-              style={{
-                background: `${accentColor}18`,
-                color: accentColor,
-                border: `1px solid ${accentColor}40`,
-              }}
-            >
-              {project.category}
-            </span>
-          </div>
+    <motion.article
+      initial={{ opacity: 0, y: 34 }}
+      animate={isInView ? { opacity: 1, y: 0 } : {}}
+      transition={{ duration: 0.5, delay: (index % 4) * 0.07, ease: [0.16, 1, 0.3, 1] }}
+      whileHover={{ y: -5, boxShadow: `0 24px 60px ${accentColor}1f` }}
+      className="group relative rounded-2xl overflow-hidden h-full"
+      style={{
+        border: `1px solid ${accentColor}2a`,
+        background: "rgba(14,14,14,0.92)",
+        backdropFilter: "blur(10px)",
+      }}
+    >
+      <div className="browser-frame">
+        <div className="browser-dots">
+          <div className="browser-dot close" />
+          <div className="browser-dot minimize" />
+          <div className="browser-dot maximize" />
         </div>
+        <div className="url-bar">{displayUrl}</div>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <span
+            className="text-[8px] px-1.5 py-0.5 rounded"
+            style={{
+              background: "rgba(255,255,255,0.04)",
+              color: "#666",
+              border: "1px solid rgba(255,255,255,0.08)",
+            }}
+          >
+            Snapshot
+          </span>
+          <span
+            className="text-[9px] px-2 py-0.5 rounded-full font-medium"
+            style={{
+              background: `${accentColor}18`,
+              color: accentColor,
+              border: `1px solid ${accentColor}44`,
+            }}
+          >
+            {project.category}
+          </span>
+        </div>
+      </div>
 
-        {/* Preview area */}
+      <div className="relative h-48 sm:h-52 overflow-hidden" style={{ background: accentBackground }}>
         <div
-          ref={previewRef}
-          className="relative overflow-hidden"
-          style={{ height: `${previewHeight}px`, background: "#f0f0f0" }}
-        >
-          {useScreenshot ? (
-            /* ── Screenshot mode ── */
-            <Image
-              src={project.screenshot!}
-              alt={project.name}
-              fill
-              className="object-cover object-top"
-              sizes={`${cardWidth}px`}
-            />
-          ) : (
-            /* ── Live iframe mode ── */
-            <>
-              {/* Skeleton while loading */}
-              {!iframeLoaded && !iframeError && (
-                <div className="absolute inset-0 skeleton flex items-center justify-center z-10">
-                  <div className="w-7 h-7 rounded-full border-2 border-[#d4a853]/30 border-t-[#d4a853] animate-spin" />
-                </div>
-              )}
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(135deg, rgba(255,255,255,0.08) 0%, transparent 45%, rgba(10,10,10,0.2) 100%)",
+          }}
+        />
+        <div
+          className="absolute -top-16 -right-10 w-56 h-56 rounded-full"
+          style={{ background: `${accentColor}2b`, filter: "blur(2px)" }}
+        />
+        <div
+          className="absolute -bottom-14 -left-10 w-44 h-44 rounded-full"
+          style={{ background: "rgba(255,255,255,0.05)", filter: "blur(2px)" }}
+        />
 
-              {/* Fallback for X-Frame-Options blocked sites */}
-              {iframeError && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 z-10"
-                  style={{ background: "#111" }}>
-                  <div
-                    className="w-10 h-10 rounded-xl flex items-center justify-center"
-                    style={{ background: `${accentColor}15`, border: `1px solid ${accentColor}30` }}
-                  >
-                    <FiExternalLink size={18} style={{ color: accentColor }} />
-                  </div>
-                  <p className="text-[#555] text-xs text-center px-4">Preview blocked</p>
-                  <a
-                    href={project.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs font-medium px-3 py-1.5 rounded-full transition-colors"
-                    style={{ background: `${accentColor}15`, color: accentColor, border: `1px solid ${accentColor}30` }}
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    Visit Site →
-                  </a>
-                </div>
-              )}
-
-              {/* Scaled iframe */}
-              {shouldLoad && !iframeError && (
-                <iframe
-                  src={project.url}
-                  title={project.name}
-                  style={{
-                    position: "absolute",
-                    top: 0, left: 0,
-                    width: `${IFRAME_WIDTH}px`,
-                    height: `${IFRAME_HEIGHT}px`,
-                    transform: `scale(${scale})`,
-                    transformOrigin: "top left",
-                    border: "none",
-                    pointerEvents: "none",
-                    opacity: iframeLoaded ? 1 : 0,
-                    transition: "opacity 0.4s ease",
-                  }}
-                  onLoad={() => setIframeLoaded(true)}
-                  onError={() => setIframeError(true)}
-                  sandbox="allow-scripts allow-same-origin"
-                  loading="lazy"
-                />
-              )}
-            </>
-          )}
-
-          {/* Hover overlay */}
+        <div className="relative z-10 h-full p-5 sm:p-6 flex flex-col justify-between">
           <div
-            className="absolute inset-0 flex flex-col items-center justify-center gap-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-20"
-            style={{ background: "rgba(10,10,10,0.88)", backdropFilter: "blur(4px)" }}
+            className="inline-flex items-center gap-1.5 text-[11px] px-2.5 py-1 rounded-full w-fit"
+            style={{
+              background: "rgba(10,10,10,0.45)",
+              border: "1px solid rgba(255,255,255,0.15)",
+              color: "#d9d9d9",
+            }}
           >
-            <a
-              href={project.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 text-sm font-semibold px-4 py-2 rounded-lg"
-              style={{ background: accentColor, color: "#0a0a0a" }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <FiExternalLink size={14} />
-              View Live
-            </a>
-            {!useScreenshot && !iframeError && (
-              <button
-                onClick={(e) => { e.stopPropagation(); setFullPreview(true); }}
-                className="flex items-center gap-2 text-xs text-[#bbb] hover:text-white px-3 py-1.5 rounded-lg transition-colors"
-                style={{ background: "rgba(255,255,255,0.1)" }}
-              >
-                <FiMaximize2 size={12} />
-                Full Preview
-              </button>
-            )}
-            {useScreenshot && (
-              <button
-                onClick={(e) => { e.stopPropagation(); setFullPreview(true); }}
-                className="flex items-center gap-2 text-xs text-[#bbb] hover:text-white px-3 py-1.5 rounded-lg transition-colors"
-                style={{ background: "rgba(255,255,255,0.1)" }}
-              >
-                <FiMaximize2 size={12} />
-                Expand
-              </button>
-            )}
+            <FiGlobe size={12} />
+            <span className="truncate max-w-55">{displayUrl}</span>
+          </div>
+
+          <div>
+            <p className="text-[10px] uppercase tracking-[3px] text-[#d0d0d0] mb-1">Fast Preview</p>
+            <h3 className="text-white font-bold text-2xl sm:text-3xl leading-none mb-2">{domainLabel}</h3>
+            <p className="text-[#d8d8d8] text-xs sm:text-sm leading-relaxed max-w-xs">
+              Lightweight project snapshot. Open the real website directly for the full experience.
+            </p>
           </div>
         </div>
+      </div>
 
-        {/* Card footer */}
-        <div className="p-4">
-          <h3 className="text-white font-semibold text-sm truncate">{project.name}</h3>
-          <p className="text-[#555] text-xs mt-0.5 truncate">{displayUrl}</p>
-        </div>
-      </motion.div>
-
-      {/* Full preview modal */}
-      {fullPreview && (
-        <div
-          className="fixed inset-0 z-[9000] flex items-center justify-center p-2 sm:p-4 md:p-8"
-          style={{ background: "rgba(0,0,0,0.97)", backdropFilter: "blur(10px)" }}
-          onClick={() => setFullPreview(false)}
-        >
-          <motion.div
-            initial={{ opacity: 0, scale: 0.92 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="w-full max-w-5xl rounded-2xl overflow-hidden flex flex-col"
-            style={{ border: "1px solid rgba(255,255,255,0.1)", height: "80vh" }}
-            onClick={(e) => e.stopPropagation()}
+      <div className="p-4 sm:p-5">
+        <h3 className="text-white font-semibold text-sm sm:text-base truncate">{project.name}</h3>
+        <div className="mt-3 flex items-center justify-between gap-3">
+          <p className="text-[#595959] text-xs truncate">{displayUrl}</p>
+          <a
+            href={project.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full shrink-0"
+            style={{
+              background: `${accentColor}1a`,
+              color: accentColor,
+              border: `1px solid ${accentColor}40`,
+            }}
           >
-            <div className="browser-frame flex-shrink-0">
-              <div className="browser-dots">
-                <button onClick={() => setFullPreview(false)} className="browser-dot close cursor-pointer" />
-                <div className="browser-dot minimize" />
-                <div className="browser-dot maximize" />
-              </div>
-              <div className="url-bar text-[#aaa]">{project.url}</div>
-              <a
-                href={project.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[#d4a853] text-xs hover:underline flex-shrink-0"
-              >
-                Open ↗
-              </a>
-            </div>
-
-            {useScreenshot ? (
-              <div className="flex-1 relative overflow-auto" style={{ background: "#111" }}>
-                <Image
-                  src={project.screenshot!}
-                  alt={project.name}
-                  width={1280}
-                  height={900}
-                  className="w-full h-auto"
-                />
-              </div>
-            ) : (
-              <iframe
-                src={project.url}
-                title={`${project.name} full preview`}
-                className="flex-1 w-full"
-                style={{ border: "none" }}
-                sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
-              />
-            )}
-          </motion.div>
+            Visit Site
+            <FiExternalLink size={12} />
+          </a>
         </div>
-      )}
-    </>
+        <p className="text-[11px] text-[#4f4f4f] mt-2">Live iframe loading removed for smoother browsing.</p>
+      </div>
+
+      <div
+        className="absolute inset-x-0 bottom-0 h-0.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+        style={{ background: `linear-gradient(90deg, transparent, ${accentColor}, transparent)` }}
+      />
+
+      <motion.div
+        className="absolute top-4 right-4 text-bg w-7 h-7 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100"
+        style={{ background: accentColor }}
+        initial={false}
+        animate={{ rotate: isInView ? 0 : -10 }}
+      >
+        <FiArrowUpRight size={12} />
+      </motion.div>
+    </motion.article>
   );
 }

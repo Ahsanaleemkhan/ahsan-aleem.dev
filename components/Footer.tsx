@@ -1,23 +1,27 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { FiGithub, FiLinkedin, FiMail, FiArrowUp } from "react-icons/fi";
+import { FiArrowUp, FiGithub, FiGlobe, FiLinkedin, FiMail } from "react-icons/fi";
 import { SiUpwork } from "react-icons/si";
-import { navLinks, personalInfo } from "@/lib/data";
+import { navLinks, personalInfo, socialLinks } from "@/lib/data";
+
+function getSocialIcon(label: string, href: string) {
+  const normalized = label.toLowerCase();
+  if (normalized.includes("github")) return FiGithub;
+  if (normalized.includes("linkedin")) return FiLinkedin;
+  if (normalized.includes("upwork")) return SiUpwork;
+  if (normalized.includes("mail") || href.startsWith("mailto:")) return FiMail;
+  return FiGlobe;
+}
 
 export default function Footer() {
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
-
-  const socials = [
-    { icon: FiGithub, href: "https://github.com/Ahsanaleemkhan", label: "GitHub" },
-    { icon: FiLinkedin, href: "https://www.linkedin.com/in/ahsan-aleem-dev", label: "LinkedIn" },
-    {
-      icon: SiUpwork,
-      href: "https://www.upwork.com/freelancers/~01a8a3230908761fe4?mp_source=share",
-      label: "Upwork",
-    },
-    { icon: FiMail, href: `mailto:${personalInfo.email}`, label: "Email" },
-  ];
+  const initials = personalInfo.name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
 
   return (
     <footer
@@ -33,20 +37,22 @@ export default function Footer() {
                 className="w-8 h-8 rounded-lg flex items-center justify-center"
                 style={{ border: "1px solid rgba(212,168,83,0.5)" }}
               >
-                <span className="text-xs font-bold text-[#d4a853]">AA</span>
+                <span className="text-xs font-bold text-[#d4a853]">{initials || "AA"}</span>
               </div>
-              <span className="text-white font-bold">Ahsan Aleem</span>
+              <span className="text-white font-bold">{personalInfo.name}</span>
             </div>
             <p className="text-[#555] text-sm leading-relaxed max-w-xs mb-4">
-              Senior Full Stack Developer building pixel-perfect digital experiences.
+              {personalInfo.title} building pixel-perfect digital experiences.
             </p>
             <div className="flex gap-3 flex-wrap">
-              {socials.map(({ icon: Icon, href, label }) => (
+              {socialLinks.map(({ href, label }) => {
+                const Icon = getSocialIcon(label, href);
+                return (
                 <motion.a
                   key={label}
                   href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  target={href.startsWith("http") ? "_blank" : undefined}
+                  rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
                   aria-label={label}
                   className="w-8 h-8 rounded-lg flex items-center justify-center text-[#555] transition-all duration-300"
                   style={{ border: "1px solid rgba(255,255,255,0.06)" }}
@@ -60,7 +66,8 @@ export default function Footer() {
                 >
                   <Icon size={14} />
                 </motion.a>
-              ))}
+                );
+              })}
             </div>
           </div>
 
@@ -106,7 +113,7 @@ export default function Footer() {
           style={{ borderTop: "1px solid rgba(255,255,255,0.05)" }}
         >
           <p className="text-[#444] text-xs">
-            © {new Date().getFullYear()} Ahsan Aleem. Crafted with ❤️ in Lahore, Pakistan.
+            © {new Date().getFullYear()} {personalInfo.name}. Crafted with care in {personalInfo.location}.
           </p>
 
           <motion.button

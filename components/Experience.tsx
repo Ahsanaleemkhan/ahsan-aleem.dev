@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { motion, useScroll, useSpring, useTransform, useMotionValueEvent } from "framer-motion";
+import { motion, useScroll, useSpring, useMotionValueEvent } from "framer-motion";
 import Image from "next/image";
 import { FiCalendar, FiCheckCircle } from "react-icons/fi";
 import { experience } from "@/lib/data";
@@ -163,15 +163,21 @@ export default function Experience() {
                     <div className="flex items-start gap-4">
                       {/* Company logo */}
                       <div
-                        className="flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-xl overflow-hidden"
-                        style={{ border: "1px solid rgba(255,255,255,0.08)" }}
+                        className="shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-xl overflow-hidden flex items-center justify-center"
+                        style={{
+                          border: "1px solid rgba(255,255,255,0.08)",
+                          background:
+                            "linear-gradient(145deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02))",
+                        }}
                       >
                         <Image
                           src={job.logo}
                           alt={job.company}
-                          width={48}
-                          height={48}
-                          className="object-cover w-full h-full"
+                          width={56}
+                          height={56}
+                          quality={100}
+                          sizes="56px"
+                          className="object-contain w-full h-full p-1.5"
                         />
                       </div>
 
@@ -221,7 +227,7 @@ export default function Experience() {
                             >
                               <FiCheckCircle
                                 size={13}
-                                className="mt-0.5 flex-shrink-0"
+                                className="mt-0.5 shrink-0"
                                 style={{ color: isActive ? "rgba(212,168,83,0.8)" : "#333" }}
                               />
                               <span>{point}</span>

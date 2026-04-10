@@ -6,14 +6,17 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "migrate:legacy-portals": "node ./scripts/migrate-legacy-portals.mjs"
   },
   "dependencies": {
     "@studio-freight/lenis": "^1.0.42",
     "framer-motion": "^12.35.2",
     "lenis": "^1.3.18",
     "lucide-react": "^0.577.0",
+    "mysql2": "^3.21.1",
     "next": "16.1.6",
+    "nodemailer": "^8.0.5",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-hook-form": "^7.71.2",
@@ -22,6 +25,7 @@
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20.19.37",
+    "@types/nodemailer": "^8.0.0",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",

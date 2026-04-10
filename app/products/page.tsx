@@ -39,7 +39,7 @@ function ProductModal({ product, onClose }: { product: Product; onClose: () => v
 
   return (
     <motion.div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 cursor-pointer"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -50,7 +50,7 @@ function ProductModal({ product, onClose }: { product: Product; onClose: () => v
       <div className="absolute inset-0" style={{ background: "rgba(0,0,0,0.85)", backdropFilter: "blur(8px)" }} />
 
       <motion.div
-        className="relative w-full max-w-xl rounded-2xl overflow-hidden"
+        className="relative w-full max-w-xl rounded-2xl overflow-hidden cursor-default"
         style={{
           background: "#0e0e0e",
           border: `1px solid ${meta.color}25`,

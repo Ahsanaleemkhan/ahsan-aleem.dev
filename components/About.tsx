@@ -4,7 +4,7 @@ import { useRef, useEffect, useState } from "react";
 import { motion, useInView } from "framer-motion";
 import Image from "next/image";
 import { FiDownload, FiCode, FiUsers, FiBriefcase } from "react-icons/fi";
-import { stats, personalInfo } from "@/lib/data";
+import { aboutHighlights, stats, personalInfo } from "@/lib/data";
 import { SectionHeading } from "@/components/SectionWrapper";
 import { fadeInLeft, fadeInRight, staggerContainer, fadeInUp } from "@/lib/animations";
 
@@ -74,7 +74,7 @@ export default function About() {
                 style={{ border: "1px solid rgba(212,168,83,0.15)" }}>
                 <Image
                   src="/images/developer-image.png"
-                  alt="Ahsan Aleem"
+                  alt={personalInfo.name}
                   fill
                   className="object-cover object-top"
                 />
@@ -95,7 +95,7 @@ export default function About() {
                 transition={{ delay: 0.6 }}
               >
                 <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
-                <span className="text-[#aaa] text-sm">Lahore, Pakistan</span>
+                <span className="text-[#aaa] text-sm">{personalInfo.location}</span>
               </motion.div>
             </div>
           </motion.div>
@@ -119,17 +119,12 @@ export default function About() {
             </motion.p>
 
             <motion.p variants={fadeInRight} className="text-[#666] leading-relaxed mb-8 text-sm">
-              With expertise spanning WordPress theme development, Shopify customization, and full MERN stack applications, I bring a unique combination of technical depth and business understanding to every project.
+              {personalInfo.tagline}
             </motion.p>
 
             {/* Highlight list */}
             <motion.ul variants={staggerContainer} className="space-y-3 mb-8">
-              {[
-                "Custom WordPress & Shopify theme development from scratch",
-                "MERN Stack applications with real-time features",
-                "E-commerce solutions with payment integrations",
-                "API development and third-party integrations",
-              ].map((item) => (
+              {aboutHighlights.map((item) => (
                 <motion.li
                   key={item}
                   variants={fadeInUp}

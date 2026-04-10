@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 interface PersonalInfo {
   name: string; title: string; email: string; phone: string;
   location: string; website: string; github: string; linkedin: string;
+  upwork?: string;
   bio: string; tagline: string;
 }
 interface Stat { value: number; suffix: string; label: string; }
@@ -23,7 +24,29 @@ interface Project {
 }
 interface Skill { name: string; level: number; }
 interface Education {
-  degree: string; institution: string; note: string;
+  degree: string;
+  institution: string;
+  duration?: string;
+  logo?: string | null;
+  tagline?: string;
+  note: string;
+  highlights?: string[];
+  accentColor?: string;
+}
+interface HeroConfig {
+  availabilityText: string;
+  headlineTop: string;
+  headlineAccent: string;
+  description: string;
+  roles: string[];
+}
+interface NavLink {
+  label: string;
+  href: string;
+}
+interface SocialLink {
+  label: string;
+  href: string;
 }
 interface ProductItem {
   id: number;
@@ -44,22 +67,97 @@ interface Content {
   projects: Project[];
   technicalSkills: Skill[];
   tools: string[];
-  education: Education;
+  education: Education[];
   products: ProductItem[];
+  hero: HeroConfig;
+  navLinks: NavLink[];
+  aboutHighlights: string[];
+  socialLinks: SocialLink[];
 }
 
-type Section = "personal" | "stats" | "experience" | "projects" | "skills" | "education" | "products";
+interface ContentApiResponse extends Partial<Content> {
+  _meta?: {
+    version?: string;
+  };
+}
 
-// ——————————————————————————————————————————————————————————————
-// Helper: save one section
-// ——————————————————————————————————————————————————————————————
-async function saveSection(section: string, data: unknown): Promise<{ success: boolean; error?: string }> {
-  const res = await fetch("/api/content", {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ section, data }),
-  });
-  return res.json();
+type Section =
+  | "personal"
+  | "hero"
+  | "about"
+  | "navigation"
+  | "socials"
+  | "stats"
+  | "experience"
+  | "projects"
+  | "skills"
+  | "education"
+  | "products";
+
+const DEFAULT_HERO: HeroConfig = {
+  availabilityText: "Available for work",
+  headlineTop: "Senior Full",
+  headlineAccent: "Stack Developer",
+  description:
+    "Crafting digital experiences with clean code and pixel-perfect design. From custom WordPress themes to scalable MERN applications.",
+  roles: ["WordPress Expert", "Shopify Specialist", "MERN Stack Developer", "Full Stack Developer"],
+};
+
+const DEFAULT_NAV_LINKS: NavLink[] = [
+  { label: "Home", href: "#home" },
+  { label: "About", href: "#about" },
+  { label: "Experience", href: "#experience" },
+  { label: "Projects", href: "#projects" },
+  { label: "Skills", href: "#skills" },
+  { label: "Products", href: "#products" },
+  { label: "Contact", href: "#contact" },
+];
+
+const DEFAULT_SOCIAL_LINKS: SocialLink[] = [
+  { label: "GitHub", href: "https://github.com/Ahsanaleemkhan" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/ahsan-aleem-dev" },
+  { label: "Upwork", href: "https://www.upwork.com/freelancers/~01a8a3230908761fe4?mp_source=share" },
+  { label: "Email", href: "mailto:ahsanaleemofficial@gmail.com" },
+];
+
+const DEFAULT_ABOUT_HIGHLIGHTS = [
+  "Custom WordPress & Shopify theme development from scratch",
+  "MERN Stack applications with real-time features",
+  "E-commerce solutions with payment integrations",
+  "API development and third-party integrations",
+];
+
+function normalizeContent(raw: Partial<Content>): Content {
+  const rawHero = (raw.hero ?? {}) as Partial<HeroConfig>;
+
+  const educationArray = Array.isArray(raw.education)
+    ? raw.education
+    : raw.education
+      ? [raw.education as Education]
+      : [];
+
+  return {
+    personalInfo: raw.personalInfo as PersonalInfo,
+    stats: raw.stats ?? [],
+    experience: raw.experience ?? [],
+    projects: raw.projects ?? [],
+    technicalSkills: raw.technicalSkills ?? [],
+    tools: raw.tools ?? [],
+    education: educationArray,
+    products: raw.products ?? [],
+    hero: {
+      ...DEFAULT_HERO,
+      ...rawHero,
+      roles: Array.isArray(rawHero.roles) && rawHero.roles.length > 0 ? rawHero.roles : DEFAULT_HERO.roles,
+    },
+    navLinks: Array.isArray(raw.navLinks) && raw.navLinks.length > 0 ? raw.navLinks : DEFAULT_NAV_LINKS,
+    aboutHighlights:
+      Array.isArray(raw.aboutHighlights) && raw.aboutHighlights.length > 0
+        ? raw.aboutHighlights
+        : DEFAULT_ABOUT_HIGHLIGHTS,
+    socialLinks:
+      Array.isArray(raw.socialLinks) && raw.socialLinks.length > 0 ? raw.socialLinks : DEFAULT_SOCIAL_LINKS,
+  };
 }
 
 // ——————————————————————————————————————————————————————————————
@@ -105,6 +203,7 @@ function PersonalEditor({ data, onChange }: { data: PersonalInfo; onChange: (d: 
     { key: "website", label: "Website URL" },
     { key: "github", label: "GitHub URL" },
     { key: "linkedin", label: "LinkedIn URL" },
+    { key: "upwork", label: "Upwork URL" },
     { key: "bio", label: "Bio", multiline: true },
     { key: "tagline", label: "Tagline", multiline: true },
   ];
@@ -421,21 +520,249 @@ function SkillsEditor({ skills, tools, onSkillsChange, onToolsChange }: {
   );
 }
 
-function EducationEditor({ data, onChange }: { data: Education; onChange: (d: Education) => void }) {
-  const set = (k: keyof Education) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-    onChange({ ...data, [k]: e.target.value });
+function HeroEditor({ data, onChange }: { data: HeroConfig; onChange: (d: HeroConfig) => void }) {
+  const set =
+    (k: keyof HeroConfig) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      onChange({ ...data, [k]: e.target.value });
+
+  const updateRole = (index: number, value: string) => {
+    const nextRoles = [...data.roles];
+    nextRoles[index] = value;
+    onChange({ ...data, roles: nextRoles });
+  };
+
+  const addRole = () => onChange({ ...data, roles: [...data.roles, "New Role"] });
+  const removeRole = (index: number) =>
+    onChange({ ...data, roles: data.roles.filter((_, i) => i !== index) });
 
   return (
     <div style={s.editorGrid}>
-      <FieldRow label="Degree / Program">
-        <input value={data.degree} onChange={set("degree")} style={s.input} />
+      <FieldRow label="Availability Badge Text">
+        <input value={data.availabilityText} onChange={set("availabilityText")} style={s.input} />
       </FieldRow>
-      <FieldRow label="Institution">
-        <input value={data.institution} onChange={set("institution")} style={s.input} />
+      <FieldRow label="Headline (Top Line)">
+        <input value={data.headlineTop} onChange={set("headlineTop")} style={s.input} />
       </FieldRow>
-      <FieldRow label="Note / Description">
-        <textarea value={data.note} onChange={set("note")} style={{ ...s.input, ...s.textarea }} />
+      <FieldRow label="Headline (Accent Line)">
+        <input value={data.headlineAccent} onChange={set("headlineAccent")} style={s.input} />
       </FieldRow>
+      <FieldRow label="Hero Description">
+        <textarea value={data.description} onChange={set("description")} style={{ ...s.input, ...s.textarea }} />
+      </FieldRow>
+
+      <div>
+        <label style={s.fieldLabel}>Typewriter Roles</label>
+        {data.roles.map((role, i) => (
+          <div key={i} style={{ display: "flex", gap: "8px", marginTop: "6px" }}>
+            <input
+              value={role}
+              onChange={(e) => updateRole(i, e.target.value)}
+              style={{ ...s.input, flex: 1 }}
+            />
+            <button onClick={() => removeRole(i)} style={s.removeBtn}>✕</button>
+          </div>
+        ))}
+        <button onClick={addRole} style={s.addBtn}>+ Add Role</button>
+      </div>
+    </div>
+  );
+}
+
+function NavigationEditor({ data, onChange }: { data: NavLink[]; onChange: (d: NavLink[]) => void }) {
+  const update = (index: number, key: keyof NavLink, value: string) => {
+    const next = [...data];
+    next[index] = { ...next[index], [key]: value };
+    onChange(next);
+  };
+
+  const add = () => onChange([...data, { label: "New Link", href: "#section" }]);
+  const remove = (index: number) => onChange(data.filter((_, i) => i !== index));
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+      {data.map((item, i) => (
+        <div key={i} style={s.itemCard}>
+          <div style={{ ...s.itemRow, padding: "12px 14px" }}>
+            <FieldRow label="Label">
+              <input value={item.label} onChange={(e) => update(i, "label", e.target.value)} style={s.input} />
+            </FieldRow>
+            <FieldRow label="Anchor Href">
+              <input value={item.href} onChange={(e) => update(i, "href", e.target.value)} style={s.input} />
+            </FieldRow>
+            <button onClick={() => remove(i)} style={{ ...s.removeBtn, marginTop: "20px" }}>✕</button>
+          </div>
+        </div>
+      ))}
+      <button onClick={add} style={s.addBtn}>+ Add Navigation Link</button>
+    </div>
+  );
+}
+
+function AboutHighlightsEditor({ data, onChange }: { data: string[]; onChange: (d: string[]) => void }) {
+  const update = (index: number, value: string) => {
+    const next = [...data];
+    next[index] = value;
+    onChange(next);
+  };
+
+  const add = () => onChange([...data, "New highlight item"]);
+  const remove = (index: number) => onChange(data.filter((_, i) => i !== index));
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+      {data.map((item, index) => (
+        <div key={index} style={{ display: "flex", gap: "8px" }}>
+          <input
+            value={item}
+            onChange={(e) => update(index, e.target.value)}
+            style={{ ...s.input, flex: 1 }}
+          />
+          <button onClick={() => remove(index)} style={s.removeBtn}>✕</button>
+        </div>
+      ))}
+      <button onClick={add} style={s.addBtn}>+ Add Highlight</button>
+    </div>
+  );
+}
+
+function SocialLinksEditor({ data, onChange }: { data: SocialLink[]; onChange: (d: SocialLink[]) => void }) {
+  const update = (index: number, key: keyof SocialLink, value: string) => {
+    const next = [...data];
+    next[index] = { ...next[index], [key]: value };
+    onChange(next);
+  };
+
+  const add = () => onChange([...data, { label: "Platform", href: "https://" }]);
+  const remove = (index: number) => onChange(data.filter((_, i) => i !== index));
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+      {data.map((item, i) => (
+        <div key={i} style={s.itemCard}>
+          <div style={{ ...s.itemRow, padding: "12px 14px" }}>
+            <FieldRow label="Platform Label">
+              <input value={item.label} onChange={(e) => update(i, "label", e.target.value)} style={s.input} />
+            </FieldRow>
+            <FieldRow label="URL">
+              <input value={item.href} onChange={(e) => update(i, "href", e.target.value)} style={s.input} />
+            </FieldRow>
+            <button onClick={() => remove(i)} style={{ ...s.removeBtn, marginTop: "20px" }}>✕</button>
+          </div>
+        </div>
+      ))}
+      <button onClick={add} style={s.addBtn}>+ Add Social Link</button>
+    </div>
+  );
+}
+
+function EducationEditor({ data, onChange }: { data: Education[]; onChange: (d: Education[]) => void }) {
+  const [expanded, setExpanded] = useState<number | null>(0);
+
+  const update = (index: number, key: keyof Education, value: unknown) => {
+    const next = [...data];
+    next[index] = { ...next[index], [key]: value };
+    onChange(next);
+  };
+
+  const updateHighlight = (index: number, hIndex: number, value: string) => {
+    const highlights = [...(data[index].highlights ?? [])];
+    highlights[hIndex] = value;
+    update(index, "highlights", highlights);
+  };
+
+  const addHighlight = (index: number) => update(index, "highlights", [...(data[index].highlights ?? []), ""]);
+
+  const removeHighlight = (index: number, hIndex: number) =>
+    update(index, "highlights", (data[index].highlights ?? []).filter((_, i) => i !== hIndex));
+
+  const addEducation = () => {
+    const next = [
+      ...data,
+      {
+        degree: "New Program",
+        institution: "Institute",
+        duration: "1 Year",
+        logo: "",
+        tagline: "",
+        note: "Program description",
+        highlights: ["Core topic"],
+        accentColor: "#d4a853",
+      },
+    ];
+    onChange(next);
+    setExpanded(next.length - 1);
+  };
+
+  const removeEducation = (index: number) => {
+    onChange(data.filter((_, i) => i !== index));
+    setExpanded(null);
+  };
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+      {data.map((item, index) => (
+        <div key={`${item.institution}-${index}`} style={s.itemCard}>
+          <div style={s.accordionHead} onClick={() => setExpanded(expanded === index ? null : index)}>
+            <div>
+              <strong style={{ color: "#f0f0f0", fontSize: "14px" }}>{item.degree}</strong>
+              <span style={{ color: "#888", fontSize: "12px", marginLeft: "8px" }}>{item.institution}</span>
+            </div>
+            <span style={{ color: "#555", fontSize: "18px" }}>{expanded === index ? "−" : "+"}</span>
+          </div>
+
+          {expanded === index && (
+            <div style={s.accordionBody}>
+              <div style={s.itemRow}>
+                <FieldRow label="Degree / Program">
+                  <input value={item.degree} onChange={(e) => update(index, "degree", e.target.value)} style={s.input} />
+                </FieldRow>
+                <FieldRow label="Institution">
+                  <input value={item.institution} onChange={(e) => update(index, "institution", e.target.value)} style={s.input} />
+                </FieldRow>
+              </div>
+
+              <div style={s.itemRow}>
+                <FieldRow label="Duration">
+                  <input value={item.duration ?? ""} onChange={(e) => update(index, "duration", e.target.value)} style={s.input} />
+                </FieldRow>
+                <FieldRow label="Tagline">
+                  <input value={item.tagline ?? ""} onChange={(e) => update(index, "tagline", e.target.value)} style={s.input} />
+                </FieldRow>
+              </div>
+
+              <div style={s.itemRow}>
+                <FieldRow label="Logo Path">
+                  <input value={item.logo ?? ""} onChange={(e) => update(index, "logo", e.target.value)} style={s.input} />
+                </FieldRow>
+                <FieldRow label="Accent Color">
+                  <input value={item.accentColor ?? "#d4a853"} onChange={(e) => update(index, "accentColor", e.target.value)} style={s.input} />
+                </FieldRow>
+              </div>
+
+              <FieldRow label="Description / Note">
+                <textarea value={item.note} onChange={(e) => update(index, "note", e.target.value)} style={{ ...s.input, ...s.textarea }} />
+              </FieldRow>
+
+              <div>
+                <label style={s.fieldLabel}>Highlights</label>
+                {(item.highlights ?? []).map((h, hi) => (
+                  <div key={hi} style={{ display: "flex", gap: "8px", marginTop: "6px" }}>
+                    <input value={h} onChange={(e) => updateHighlight(index, hi, e.target.value)} style={{ ...s.input, flex: 1 }} />
+                    <button onClick={() => removeHighlight(index, hi)} style={s.removeBtn}>✕</button>
+                  </div>
+                ))}
+                <button onClick={() => addHighlight(index)} style={s.addBtn}>+ Add Highlight</button>
+              </div>
+
+              <button onClick={() => removeEducation(index)} style={{ ...s.removeBtn, marginTop: "8px", padding: "6px 12px", borderRadius: "6px", fontSize: "12px" }}>
+                🗑 Delete this education item
+              </button>
+            </div>
+          )}
+        </div>
+      ))}
+
+      <button onClick={addEducation} style={s.addBtn}>+ Add Education Item</button>
     </div>
   );
 }
@@ -566,10 +893,12 @@ function ProductsEditor({ data, onChange }: { data: ProductItem[]; onChange: (d:
 export default function AdminDashboard() {
   const router = useRouter();
   const [content, setContent] = useState<Content | null>(null);
+  const [contentVersion, setContentVersion] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<Section>("personal");
   const [saving, setSaving] = useState(false);
   const [savedSection, setSavedSection] = useState<string | null>(null);
   const [loadError, setLoadError] = useState("");
+  const [saveError, setSaveError] = useState("");
 
   // Fetch content on mount + check auth
   useEffect(() => {
@@ -577,7 +906,12 @@ export default function AdminDashboard() {
       if (!d.authenticated) { router.replace("/admin"); return; }
       fetch("/api/content")
         .then(r => r.json())
-        .then(setContent)
+        .then((payload: ContentApiResponse) => {
+          setContent(normalizeContent(payload));
+          setContentVersion(payload._meta?.version ?? null);
+          setLoadError("");
+          setSaveError("");
+        })
         .catch(() => setLoadError("Failed to load content"));
     });
   }, [router]);
@@ -591,23 +925,80 @@ export default function AdminDashboard() {
     router.push("/admin");
   };
 
-  const saveSection = useCallback(async (section: string, data: unknown) => {
-    setSaving(true);
-    try {
+  const saveSection = useCallback(
+    async (
+      section: string,
+      data: unknown,
+      expectedVersionOverride?: string | null,
+    ): Promise<{ success: boolean; version: string | null }> => {
+      const expectedVersion = expectedVersionOverride ?? contentVersion;
+
       const res = await fetch("/api/content", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ section, data }),
+        body: JSON.stringify({ section, data, expectedVersion }),
       });
       const result = await res.json();
+
+      if (!res.ok) {
+        if (res.status === 409) {
+          setSaveError(result.error || "Content changed in another session. Latest content was loaded.");
+          if (result.latestContent) {
+            setContent(normalizeContent(result.latestContent as Partial<Content>));
+          }
+          if (typeof result.latestVersion === "string") {
+            setContentVersion(result.latestVersion);
+          }
+        } else {
+          setSaveError(result.error || "Failed to save content.");
+        }
+        return { success: false, version: contentVersion };
+      }
+
+      const nextVersion = typeof result.version === "string" ? result.version : contentVersion;
+      setContentVersion(nextVersion ?? null);
+      setSaveError("");
+
       if (result.success) {
         setSavedSection(section);
         setTimeout(() => setSavedSection(null), 3000);
       }
+
+      return { success: Boolean(result.success), version: nextVersion ?? null };
+    },
+    [contentVersion],
+  );
+
+  const handleSave = useCallback(async () => {
+    if (!content) return;
+
+    const section = activeSection;
+    const payloadMap: Record<Section, { key: string; data: unknown }> = {
+      personal: { key: "personalInfo", data: content.personalInfo },
+      hero: { key: "hero", data: content.hero },
+      about: { key: "aboutHighlights", data: content.aboutHighlights },
+      navigation: { key: "navLinks", data: content.navLinks },
+      socials: { key: "socialLinks", data: content.socialLinks },
+      stats: { key: "stats", data: content.stats },
+      experience: { key: "experience", data: content.experience },
+      projects: { key: "projects", data: content.projects },
+      skills: { key: "technicalSkills", data: content.technicalSkills },
+      education: { key: "education", data: content.education },
+      products: { key: "products", data: content.products },
+    };
+
+    setSaving(true);
+    try {
+      const target = payloadMap[section];
+      const firstSave = await saveSection(target.key, target.data);
+
+      if (firstSave.success && section === "skills") {
+        await saveSection("tools", content.tools, firstSave.version);
+      }
     } finally {
       setSaving(false);
     }
-  }, []);
+  }, [activeSection, content, saveSection]);
 
   if (!content) {
     return (
@@ -623,11 +1014,15 @@ export default function AdminDashboard() {
 
   const navItems: { id: Section; label: string; icon: string; count?: number }[] = [
     { id: "personal", label: "Personal Info", icon: "👤" },
+    { id: "hero", label: "Hero", icon: "✨" },
+    { id: "about", label: "About Highlights", icon: "🧩", count: content.aboutHighlights.length },
+    { id: "navigation", label: "Navigation", icon: "🧭", count: content.navLinks.length },
+    { id: "socials", label: "Social Links", icon: "🔗", count: content.socialLinks.length },
     { id: "stats", label: "Stats", icon: "📊", count: content.stats.length },
     { id: "experience", label: "Experience", icon: "💼", count: content.experience.length },
     { id: "projects", label: "Projects", icon: "🚀", count: content.projects.length },
     { id: "skills", label: "Skills", icon: "⚡", count: content.technicalSkills.length },
-    { id: "education", label: "Education", icon: "🎓" },
+    { id: "education", label: "Education", icon: "🎓", count: content.education.length },
     { id: "products", label: "Products", icon: "📦", count: content.products?.length ?? 0 },
   ];
 
@@ -664,6 +1059,7 @@ export default function AdminDashboard() {
 
         <div style={s.sidebarFooter}>
           <a href="/" target="_blank" style={s.sidebarLink}>↗ View Portfolio</a>
+          <a href="/admin/clients" style={s.sidebarLink}>🗂 Client Portals</a>
           <button onClick={handleLogout} style={s.logoutBtn}>Sign Out</button>
         </div>
       </aside>
@@ -680,39 +1076,24 @@ export default function AdminDashboard() {
             <p style={s.pageSubtitle}>Edit and save your portfolio content</p>
           </div>
           <SaveBar
-            onSave={() => {
-              const section = activeSection;
-              let data: unknown;
-              if (section === "personal") data = content.personalInfo;
-              else if (section === "stats") data = content.stats;
-              else if (section === "experience") data = content.experience;
-              else if (section === "projects") data = content.projects;
-              else if (section === "skills") data = { technicalSkills: content.technicalSkills, tools: content.tools };
-              else if (section === "education") data = content.education;
-              else if (section === "products") data = content.products;
-              const key = section === "skills" ? "technicalSkills" : section === "personal" ? "personalInfo" : section;
-              saveSection(key, section === "skills"
-                ? content.technicalSkills
-                : section === "personal"
-                ? content.personalInfo
-                : section === "stats"
-                ? content.stats
-                : section === "experience"
-                ? content.experience
-                : section === "products"
-                ? content.products
-                : section === "projects"
-                ? content.projects
-                : content.education
-              );
-              // Also save tools if skills section
-              if (section === "skills") {
-                setTimeout(() => saveSection("tools", content.tools), 200);
-              }
-            }}
+            onSave={handleSave}
             saving={saving}
             saved={savedSection !== null}
           />
+        </div>
+
+        {saveError && <div style={s.errorBanner}>{saveError}</div>}
+
+        <div style={s.portalBanner}>
+          <div>
+            <p style={{ color: "#f0f0f0", margin: 0, fontSize: "14px", fontWeight: 600 }}>
+              Client Portals & Daily Tasks
+            </p>
+            <p style={{ color: "#666", margin: "4px 0 0", fontSize: "12px" }}>
+              Create client portals, receive task notifications, and track email alerts from one place.
+            </p>
+          </div>
+          <a href="/admin/clients" style={s.portalBannerLink}>Open Client Portal Manager →</a>
         </div>
 
         {/* Content area */}
@@ -721,6 +1102,30 @@ export default function AdminDashboard() {
             <PersonalEditor
               data={content.personalInfo}
               onChange={(d) => setContent({ ...content, personalInfo: d })}
+            />
+          )}
+          {activeSection === "hero" && (
+            <HeroEditor
+              data={content.hero}
+              onChange={(d) => setContent({ ...content, hero: d })}
+            />
+          )}
+          {activeSection === "about" && (
+            <AboutHighlightsEditor
+              data={content.aboutHighlights}
+              onChange={(d) => setContent({ ...content, aboutHighlights: d })}
+            />
+          )}
+          {activeSection === "navigation" && (
+            <NavigationEditor
+              data={content.navLinks}
+              onChange={(d) => setContent({ ...content, navLinks: d })}
+            />
+          )}
+          {activeSection === "socials" && (
+            <SocialLinksEditor
+              data={content.socialLinks}
+              onChange={(d) => setContent({ ...content, socialLinks: d })}
             />
           )}
           {activeSection === "stats" && (
@@ -827,7 +1232,15 @@ const s: Record<string, React.CSSProperties> = {
     gap: "10px",
     padding: "9px 10px",
     borderRadius: "8px",
-    border: "none",
+    borderStyle: "solid",
+    borderTopWidth: "0px",
+    borderRightWidth: "0px",
+    borderBottomWidth: "0px",
+    borderLeftWidth: "0px",
+    borderTopColor: "transparent",
+    borderRightColor: "transparent",
+    borderBottomColor: "transparent",
+    borderLeftColor: "transparent",
     background: "transparent",
     color: "#666",
     fontSize: "13px",
@@ -838,7 +1251,8 @@ const s: Record<string, React.CSSProperties> = {
   navItemActive: {
     background: "rgba(212,168,83,0.1)",
     color: "#d4a853",
-    borderLeft: "2px solid #d4a853",
+    borderLeftWidth: "2px",
+    borderLeftColor: "#d4a853",
   },
   navCount: {
     background: "rgba(255,255,255,0.08)",
@@ -892,6 +1306,37 @@ const s: Record<string, React.CSSProperties> = {
     zIndex: 10,
     flexWrap: "wrap" as const,
     gap: "12px",
+  },
+  errorBanner: {
+    margin: "16px 28px 0",
+    padding: "10px 12px",
+    borderRadius: "10px",
+    border: "1px solid rgba(255,120,120,0.3)",
+    background: "rgba(255,120,120,0.08)",
+    color: "#ffc0c0",
+    fontSize: "12px",
+  },
+  portalBanner: {
+    margin: "16px 28px 0",
+    padding: "12px 14px",
+    borderRadius: "10px",
+    border: "1px solid rgba(212,168,83,0.16)",
+    background: "rgba(212,168,83,0.05)",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: "12px",
+    flexWrap: "wrap" as const,
+  },
+  portalBannerLink: {
+    color: "#d4a853",
+    fontSize: "12px",
+    fontWeight: 600,
+    textDecoration: "none",
+    padding: "7px 10px",
+    borderRadius: "7px",
+    border: "1px solid rgba(212,168,83,0.3)",
+    background: "rgba(212,168,83,0.08)",
   },
   pageTitle: {
     color: "#f0f0f0",

@@ -5,7 +5,7 @@ import { motion, useInView } from "framer-motion";
 import { useForm } from "react-hook-form";
 import { FiMail, FiPhone, FiMapPin, FiGlobe, FiSend, FiGithub, FiLinkedin } from "react-icons/fi";
 import { SiUpwork } from "react-icons/si";
-import { personalInfo } from "@/lib/data";
+import { personalInfo, socialLinks } from "@/lib/data";
 import { SectionHeading } from "@/components/SectionWrapper";
 import { staggerContainer, fadeInLeft, fadeInRight } from "@/lib/animations";
 
@@ -19,9 +19,28 @@ interface FormData {
 const contactItems = [
   { icon: FiMail, label: "Email", value: personalInfo.email, href: `mailto:${personalInfo.email}` },
   { icon: FiPhone, label: "Phone", value: personalInfo.phone, href: `tel:${personalInfo.phone}` },
-  { icon: FiMapPin, label: "Location", value: personalInfo.location, href: "#" },
-  { icon: FiGlobe, label: "Website", value: "ahsan-aleem.dev", href: personalInfo.website },
+  {
+    icon: FiMapPin,
+    label: "Location",
+    value: personalInfo.location,
+    href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(personalInfo.location)}`,
+  },
+  {
+    icon: FiGlobe,
+    label: "Website",
+    value: personalInfo.website.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, ""),
+    href: personalInfo.website,
+  },
 ];
+
+function getSocialIcon(label: string, href: string) {
+  const normalized = label.toLowerCase();
+  if (normalized.includes("github")) return FiGithub;
+  if (normalized.includes("linkedin")) return FiLinkedin;
+  if (normalized.includes("upwork")) return SiUpwork;
+  if (normalized.includes("mail") || href.startsWith("mailto:")) return FiMail;
+  return FiGlobe;
+}
 
 export default function Contact() {
   const ref = useRef(null);
@@ -97,17 +116,14 @@ export default function Contact() {
 
             {/* Social links */}
             <motion.div variants={fadeInLeft} className="flex gap-3">
-              {[
-                { icon: FiGithub, href: "https://github.com/Ahsanaleemkhan", label: "GitHub" },
-                { icon: FiLinkedin, href: "https://www.linkedin.com/in/ahsan-aleem-dev", label: "LinkedIn" },
-                { icon: SiUpwork, href: "https://www.upwork.com/freelancers/~01a8a3230908761fe4?mp_source=share", label: "Upwork" },
-                { icon: FiMail, href: `mailto:${personalInfo.email}`, label: "Email" },
-              ].map(({ icon: Icon, href, label }) => (
+              {socialLinks.map(({ href, label }) => {
+                const Icon = getSocialIcon(label, href);
+                return (
                 <motion.a
                   key={label}
                   href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  target={href.startsWith("http") ? "_blank" : undefined}
+                  rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
                   aria-label={label}
                   className="w-10 h-10 rounded-lg flex items-center justify-center text-[#666] hover:text-[#d4a853] transition-all duration-300"
                   style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.08)" }}
@@ -116,7 +132,8 @@ export default function Contact() {
                 >
                   <Icon size={16} />
                 </motion.a>
-              ))}
+                );
+              })}
             </motion.div>
           </motion.div>
 

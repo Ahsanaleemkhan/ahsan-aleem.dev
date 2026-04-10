@@ -1,0 +1,81 @@
+{
+  "portals": [
+    {
+      "id": "portal-demo-001",
+      "clientName": "Demo Client",
+      "company": "Demo Company",
+      "email": "client@example.com",
+      "portalCode": "DEMO-001",
+      "isDemo": true,
+      "active": true,
+      "createdAt": "2026-04-10T00:00:00.000Z"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task-demo-001",
+      "portalId": "portal-demo-001",
+      "title": "Prepare weekly progress summary",
+      "description": "Please share a concise update on completed features and blockers.",
+      "priority": "medium",
+      "status": "pending",
+      "dueDate": "2026-04-12",
+      "createdAt": "2026-04-10T00:00:00.000Z",
+      "updatedAt": "2026-04-10T00:00:00.000Z"
+    },
+    {
+      "id": "task-1775812795931-q24aa0",
+      "portalId": "portal-demo-001",
+      "title": "hi",
+      "description": "kjasdhjkas",
+      "priority": "low",
+      "status": "pending",
+      "createdAt": "2026-04-10T09:19:55.929Z",
+      "updatedAt": "2026-04-10T09:19:55.929Z"
+    }
+  ],
+  "notifications": [
+    {
+      "id": "note-demo-001",
+      "type": "task",
+      "title": "New task from Demo Client",
+      "message": "Prepare weekly progress summary",
+      "read": true,
+      "createdAt": "2026-04-10T00:00:00.000Z",
+      "portalId": "portal-demo-001",
+      "taskId": "task-demo-001"
+    },
+    {
+      "id": "note-1775812795937-q1zpbj",
+      "type": "task",
+      "title": "New task from Demo Client",
+      "message": "hi",
+      "read": true,
+      "createdAt": "2026-04-10T09:19:55.929Z",
+      "portalId": "portal-demo-001",
+      "taskId": "task-1775812795931-q24aa0"
+    }
+  ],
+  "emailLogs": [
+    {
+      "id": "email-demo-001",
+      "to": "ahsanaleemofficial@gmail.com",
+      "subject": "[Client Portal] New task assigned",
+      "body": "Demo Client created task: Prepare weekly progress summary",
+      "status": "queued",
+      "createdAt": "2026-04-10T00:00:00.000Z",
+      "portalId": "portal-demo-001",
+      "taskId": "task-demo-001"
+    },
+    {
+      "id": "email-1775812795937-wj0zpd",
+      "to": "ahsanaleemofficial@gmail.com",
+      "subject": "[Client Portal] New task assigned",
+      "body": "Demo Client (client@example.com) created a task: hi",
+      "status": "queued",
+      "createdAt": "2026-04-10T09:19:55.929Z",
+      "portalId": "portal-demo-001",
+      "taskId": "task-1775812795931-q24aa0"
+    }
+  ]
+}

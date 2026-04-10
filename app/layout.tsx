@@ -1,13 +1,8 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  variable: "--font-body",
-  weight: ["300", "400", "500", "600", "700", "800"],
-  display: "swap",
-});
+const BODY_FONT_STACK =
+  '"Aptos", "Segoe UI", "Trebuchet MS", "Helvetica Neue", "Noto Sans", sans-serif';
 
 export const metadata: Metadata = {
   title: "Ahsan Aleem — Senior Full Stack Developer",
@@ -49,7 +44,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="scroll-smooth">
-      <body className={`${jakarta.variable} antialiased`} style={{ fontFamily: "var(--font-body), system-ui, sans-serif" }} suppressHydrationWarning>
+      <body
+        className="antialiased"
+        style={{ fontFamily: BODY_FONT_STACK }}
+        suppressHydrationWarning
+      >
         {children}
       </body>
     </html>

@@ -2,12 +2,18 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { navLinks } from "@/lib/data";
+import { navLinks, personalInfo } from "@/lib/data";
 
 export default function Navigation() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
+  const initials = personalInfo.name
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
 
   useEffect(() => {
     const handleScroll = () => {
@@ -63,7 +69,7 @@ export default function Navigation() {
           >
             <div className="w-10 h-10 rounded-lg border border-[#d4a853]/60 flex items-center justify-center group-hover:border-[#d4a853] transition-colors duration-300"
               style={{ boxShadow: "0 0 15px rgba(212,168,83,0.15)" }}>
-              <span className="text-sm font-bold text-[#d4a853]">AA</span>
+              <span className="text-sm font-bold text-[#d4a853]">{initials || "AA"}</span>
             </div>
           </motion.a>
 
@@ -164,7 +170,7 @@ export default function Navigation() {
               transition={{ delay: 0.5 }}
               className="mt-12"
             >
-              <p className="text-[#555] text-sm text-center">ahsanaleemofficial@gmail.com</p>
+              <p className="text-[#555] text-sm text-center">{personalInfo.email}</p>
             </motion.div>
           </motion.div>
         )}

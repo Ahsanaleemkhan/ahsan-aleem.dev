@@ -3,19 +3,19 @@
 import { useEffect, useState, useRef } from "react";
 import { motion } from "framer-motion";
 import Image from "next/image";
-import { FiGithub, FiLinkedin, FiMail, FiArrowDown } from "react-icons/fi";
+import { FiArrowDown, FiGithub, FiGlobe, FiLinkedin, FiMail } from "react-icons/fi";
 import { SiUpwork } from "react-icons/si";
+import { hero, personalInfo, socialLinks, stats } from "@/lib/data";
 import { heroTextReveal, staggerContainer, fadeInUp, fadeIn } from "@/lib/animations";
 
-const roles = ["WordPress Expert", "Shopify Specialist", "MERN Stack Developer", "Full Stack Developer"];
-
-function TypewriterText() {
+function TypewriterText({ roles }: { roles: string[] }) {
   const [currentRole, setCurrentRole] = useState(0);
   const [displayText, setDisplayText] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
+    if (roles.length === 0) return;
     const fullText = roles[currentRole];
 
     if (!isDeleting) {
@@ -38,7 +38,7 @@ function TypewriterText() {
     }
 
     return () => { if (timeoutRef.current) clearTimeout(timeoutRef.current); };
-  }, [displayText, isDeleting, currentRole]);
+  }, [displayText, isDeleting, currentRole, roles]);
 
   return (
     <span className="text-[#d4a853]">
@@ -87,6 +87,9 @@ function Particles() {
 }
 
 export default function Hero() {
+  const yearsStat = stats.find((item) => /year/i.test(item.label));
+  const projectsStat = stats.find((item) => /project/i.test(item.label));
+
   const scrollToProjects = () => {
     document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" });
   };
@@ -136,7 +139,7 @@ export default function Hero() {
             >
               <span className="w-2 h-2 rounded-full bg-[#d4a853] animate-pulse" />
               <span className="text-[#d4a853] text-xs tracking-widest uppercase font-medium">
-                Available for work
+                {hero.availabilityText}
               </span>
             </motion.div>
 
@@ -146,7 +149,7 @@ export default function Hero() {
                 variants={heroTextReveal}
                 className="text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-extrabold text-white leading-[1.05]"
               >
-                Senior Full
+                {hero.headlineTop}
               </motion.h1>
             </div>
             <div className="overflow-hidden mb-4">
@@ -154,7 +157,7 @@ export default function Hero() {
                 variants={heroTextReveal}
                 className="text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-extrabold leading-[1.05] gradient-text"
               >
-                Stack Developer
+                {hero.headlineAccent}
               </motion.h1>
             </div>
 
@@ -162,7 +165,7 @@ export default function Hero() {
             <motion.div variants={fadeInUp} className="h-8 sm:h-10 mb-4 sm:mb-6 flex items-center">
               <span className="text-[#aaa] text-base sm:text-lg md:text-xl font-light">
                 I&apos;m a{" "}
-                <TypewriterText />
+                <TypewriterText roles={hero.roles} />
               </span>
             </motion.div>
 
@@ -171,7 +174,7 @@ export default function Hero() {
               variants={fadeInUp}
               className="text-[#666] text-sm sm:text-base leading-relaxed max-w-lg mb-6 sm:mb-8"
             >
-              Crafting digital experiences with clean code and pixel-perfect design. From custom WordPress themes to scalable MERN applications.
+              {hero.description}
             </motion.p>
 
             {/* CTA Buttons */}
@@ -196,17 +199,24 @@ export default function Hero() {
 
             {/* Social Links */}
             <motion.div variants={fadeInUp} className="flex items-center gap-3 sm:gap-5 flex-wrap">
-              {[
-                { icon: FiGithub, href: "https://github.com/Ahsanaleemkhan", label: "GitHub" },
-                { icon: FiLinkedin, href: "https://www.linkedin.com/in/ahsan-aleem-dev", label: "LinkedIn" },
-                { icon: SiUpwork, href: "https://www.upwork.com/freelancers/~01a8a3230908761fe4?mp_source=share", label: "Upwork" },
-                { icon: FiMail, href: "mailto:ahsanaleemofficial@gmail.com", label: "Email" },
-              ].map(({ icon: Icon, href, label }) => (
+              {socialLinks.map(({ href, label }) => {
+                const normalized = label.toLowerCase();
+                const Icon = normalized.includes("github")
+                  ? FiGithub
+                  : normalized.includes("linkedin")
+                    ? FiLinkedin
+                    : normalized.includes("upwork")
+                      ? SiUpwork
+                      : normalized.includes("mail") || href.startsWith("mailto:")
+                        ? FiMail
+                        : FiGlobe;
+
+                return (
                 <motion.a
                   key={label}
                   href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  target={href.startsWith("http") ? "_blank" : undefined}
+                  rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
                   aria-label={label}
                   className="w-10 h-10 rounded-lg flex items-center justify-center text-[#666] hover:text-[#d4a853] transition-all duration-300"
                   style={{ border: "1px solid rgba(255,255,255,0.08)" }}
@@ -219,7 +229,8 @@ export default function Hero() {
                 >
                   <Icon size={18} />
                 </motion.a>
-              ))}
+                );
+              })}
 
               <div className="h-px w-12 bg-[#222] hidden sm:block" />
               <span className="text-[#444] text-xs tracking-widest uppercase hidden sm:block">Let&apos;s connect</span>
@@ -264,7 +275,7 @@ export default function Hero() {
               >
                 <Image
                   src="/images/developer-image.png"
-                  alt="Ahsan Aleem"
+                  alt={personalInfo.name}
                   fill
                   className="object-cover object-top"
                   priority
@@ -286,8 +297,10 @@ export default function Hero() {
                 transition={{ delay: 1, duration: 0.6 }}
                 style={{ border: "1px solid rgba(212,168,83,0.2)" }}
               >
-                <p className="text-[#d4a853] text-lg sm:text-xl font-bold">3+</p>
-                <p className="text-[#888] text-[10px] sm:text-xs">Years Exp.</p>
+                <p className="text-[#d4a853] text-lg sm:text-xl font-bold">
+                  {yearsStat ? `${yearsStat.value}${yearsStat.suffix}` : "3+"}
+                </p>
+                <p className="text-[#888] text-[10px] sm:text-xs">{yearsStat?.label ?? "Years Exp."}</p>
               </motion.div>
 
               {/* Floating badge — Projects */}
@@ -298,8 +311,10 @@ export default function Hero() {
                 transition={{ delay: 1.2, duration: 0.6 }}
                 style={{ border: "1px solid rgba(212,168,83,0.2)" }}
               >
-                <p className="text-[#d4a853] text-lg sm:text-xl font-bold">50+</p>
-                <p className="text-[#888] text-[10px] sm:text-xs">Projects</p>
+                <p className="text-[#d4a853] text-lg sm:text-xl font-bold">
+                  {projectsStat ? `${projectsStat.value}${projectsStat.suffix}` : "50+"}
+                </p>
+                <p className="text-[#888] text-[10px] sm:text-xs">{projectsStat?.label ?? "Projects"}</p>
               </motion.div>
             </div>
           </motion.div>

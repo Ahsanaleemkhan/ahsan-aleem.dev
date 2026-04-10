@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 export default function AdminLogin() {
   const [password, setPassword] = useState("");
@@ -37,7 +38,7 @@ export default function AdminLogin() {
       if (data.success) {
         router.push("/admin/dashboard");
       } else {
-        setError("Incorrect password. Try again.");
+        setError(data.error || "Sign-in failed. Try again.");
       }
     } catch {
       setError("Connection error. Please try again.");
@@ -91,10 +92,10 @@ export default function AdminLogin() {
         </form>
 
         <p style={styles.hint}>
-          Default password is set in <code style={styles.code}>.env.local</code>
+          Admin credentials are managed through secure server environment variables.
         </p>
 
-        <a href="/" style={styles.backLink}>← Back to Portfolio</a>
+        <Link href="/" style={styles.backLink}>← Back to Portfolio</Link>
       </div>
     </div>
   );

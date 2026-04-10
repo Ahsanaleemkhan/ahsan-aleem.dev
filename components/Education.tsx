@@ -4,59 +4,23 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import { FiBook, FiCalendar, FiAward } from "react-icons/fi";
 import { SectionHeading } from "@/components/SectionWrapper";
+import { education } from "@/lib/data";
 
-const educationData = [
-  {
-    degree: "Bachelor of Business & IT",
-    institution: "IBIT — University of Punjab",
-    duration: "4 Years",
-    logo: "/images/ibit.png",
-    tagline: "Government University · Lahore",
-    note: "Business + IT degree bridging technical solutions with business objectives — enabling deeper understanding of client needs.",
-    highlights: [
-      { icon: FiAward, text: "Business Strategy" },
-      { icon: FiAward, text: "Information Systems" },
-      { icon: FiAward, text: "Digital Marketing" },
-      { icon: FiAward, text: "Software Engineering" },
-    ],
-    accentColor: "#d4a853",
-    hasLogo: true,
-  },
-  {
-    degree: "Full Stack Developer Course",
-    institution: "PNY Trainings",
-    duration: "1 Year",
-    logo: "/images/Pnylogo.png",
-    tagline: "Where Success Begins",
-    note: "Intensive one-year full stack program covering modern web tech, frameworks, and industry best practices at Pakistan's leading IT institute.",
-    highlights: [
-      { icon: FiAward, text: "MERN Stack Development" },
-      { icon: FiAward, text: "WordPress & Shopify" },
-      { icon: FiAward, text: "React.js & Next.js" },
-      { icon: FiAward, text: "Database Design & APIs" },
-    ],
-    accentColor: "#3b82f6",
-    hasLogo: true,
-  },
-  {
-    degree: "Frontend Masters Subscription",
-    institution: "Frontend Masters",
-    duration: "6 Months",
-    logo: "/images/frontend-masters.png",
-    tagline: "Expert-Led Online Courses",
-    note: "Completed advanced courses on React, TypeScript, CSS, performance, and modern frontend architecture taught by industry-leading engineers.",
-    highlights: [
-      { icon: FiAward, text: "Advanced React Patterns" },
-      { icon: FiAward, text: "TypeScript Deep Dive" },
-      { icon: FiAward, text: "CSS & Design Systems" },
-      { icon: FiAward, text: "Web Performance" },
-    ],
-    accentColor: "#e8432d",
-    hasLogo: true,
-  },
-];
+const fallbackAccent = ["#d4a853", "#3b82f6", "#e8432d", "#16a34a"];
 
 export default function Education() {
+  const educationData = education.map((item, index) => ({
+    degree: item.degree,
+    institution: item.institution,
+    duration: item.duration ?? "",
+    logo: item.logo ?? "",
+    tagline: item.tagline ?? "",
+    note: item.note,
+    highlights: (item.highlights ?? []).map((text) => ({ icon: FiAward, text })),
+    accentColor: item.accentColor ?? fallbackAccent[index % fallbackAccent.length],
+    hasLogo: Boolean(item.logo),
+  }));
+
   return (
     <section
       id="education"
